@@ -1,6 +1,6 @@
 
 "use client";
-
+import { useRouter } from "next/navigation";
 import { useState,useEffect } from "react";
 import Link from "next/link";
 import {
@@ -11,6 +11,11 @@ import {
   Users,
   BriefcaseBusiness,
 } from "lucide-react";
+
+import { createRequest } from "@/services/requests/requestService";
+
+import CreatorCheckoutDrawer from "./CreatorCheckoutDrawer";
+
 
 import CreatorPortfolio from "./CreatorPortfolio";
 import CreatorAbout from "./CreatorAbout";
@@ -27,10 +32,81 @@ import Sidebar from "../dashboard/Sidebar";
 import DashboardHeader from "../dashboard/DashboardHeader";
 
 export default function CreatorProfile({ creator }) {
+  const router = useRouter();
+
+  const [isCheckoutDrawerOpen, setIsCheckoutDrawerOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState(null);
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [isToastVisible, setIsToastVisible] = useState(false);
   const [isSelectModalOpen, setIsSelectModalOpen] = useState(false);
+
+  function handleCreatorSelection(service) {
+  setSelectedService(service);
+  setIsSelectModalOpen(false);
+  setIsCheckoutDrawerOpen(true);
+}
+
+function handleCheckout() {
+  if (!selectedService) {
+    return;
+  }
+
+  const checkoutData = {
+    creator,
+    selectedService,
+  };
+
+  sessionStorage.setItem(
+    "krevo-checkout",
+    JSON.stringify(checkoutData)
+  );
+
+  router.push("/dashboard/checkout");
+}
+
+
+  useEffect(() => {
+
+  const savedCreators = JSON.parse(
+    localStorage.getItem("krevo-saved-creators") || "[]"
+  );
+
+  setIsSaved(savedCreators.includes(creator.slug));
+}, [creator.slug]);
+
+function toggleSaveCreator() {
+  const savedCreators = JSON.parse(
+    localStorage.getItem("krevo-saved-creators") || "[]"
+  );
+
+  let updatedCreators;
+
+  if (savedCreators.includes(creator.slug)) {
+    updatedCreators = savedCreators.filter(
+      (slug) => slug !== creator.slug
+    );
+  } else {
+    updatedCreators = [...savedCreators, creator.slug];
+  }
+
+  localStorage.setItem(
+    "krevo-saved-creators",
+    JSON.stringify(updatedCreators)
+  );
+
+  setIsSaved(updatedCreators.includes(creator.slug));
+}
+
+function handleConfirmSelection() {
+  createRequest(creator);
+
+  setIsSelectModalOpen(false);
+  setIsToastVisible(true);
+}
+
+
 
   function openSidebar() {
     setIsSidebarOpen(true);
@@ -124,17 +200,31 @@ export default function CreatorProfile({ creator }) {
               </div>
 
               {/* Profile Actions */}
-              <div className="flex flex-wrap gap-3">
 
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Save Creator Button */}
                 <button
-                    type="button"
-                    onClick={() => setIsSelectModalOpen(true)}
-                    className="rounded-lg bg-[#22201E] px-5 py-3 text-xs font-medium text-white transition-colors hover:bg-[#3A3834]"
-                  >
-                    Select Creator →
+                  type="button"
+                  onClick={toggleSaveCreator}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#22201E]/20 px-5 py-3 text-xs font-medium text-[#22201E] transition-colors hover:bg-[#E6E3D6]"
+                >
+                  <Bookmark
+                    size={16}
+                    fill={isSaved ? "currentColor" : "none"}
+                  />
+                  {isSaved ? "Saved" : "Save Creator"}
                 </button>
 
+                {/* Select Creator Button */}
+                <button
+                  type="button"
+                  onClick={() => setIsSelectModalOpen(true)}
+                  className="rounded-lg bg-[#22201E] px-5 py-3 text-xs font-medium text-white transition-colors hover:bg-[#3A3834]"
+                >
+                  Select Creator →
+                </button>
               </div>
+
 
             </div>
 
@@ -193,17 +283,22 @@ export default function CreatorProfile({ creator }) {
             creator={creator}
             isOpen={isSelectModalOpen}
             onClose={() => setIsSelectModalOpen(false)}
-            onConfirm={() => {
-  setIsSelectModalOpen(false);
-  setIsToastVisible(true);
-}}
+            onConfirm={handleCreatorSelection}
           />
 
           <CreatorToast
-  message="Creator selected successfully!"
-  isVisible={isToastVisible}
-  onClose={() => setIsToastVisible(false)}
-/>
+            message="Creator selected successfully!"
+            isVisible={isToastVisible}
+            onClose={() => setIsToastVisible(false)}
+          />
+
+          <CreatorCheckoutDrawer
+            isOpen={isCheckoutDrawerOpen}
+            onClose={() => setIsCheckoutDrawerOpen(false)}
+            creator={creator}
+            selectedService={selectedService}
+            onCheckout={handleCheckout}
+          />
 
         </main>
       </div>

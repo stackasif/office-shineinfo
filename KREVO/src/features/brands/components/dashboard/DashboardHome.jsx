@@ -35,7 +35,7 @@ export default function DashboardHome() {
               <Link href="/dashboard/discover-creators" className="w-fit text-xs font-medium hover:underline">View All →</Link>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-             {allCreators.slice(-18).map((creator) => (
+             {allCreators.slice(0,4).map((creator) => (
               <CreatorCard key={creator.id} creator={creator} />
               ))}
             </div>

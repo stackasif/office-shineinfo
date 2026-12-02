@@ -1,7 +1,11 @@
 
 "use client";
 
-import { X, Check } from "lucide-react";
+import { useState } from "react";
+import { X, ChevronDown } from "lucide-react";
+import { FaInstagram } from "react-icons/fa";
+
+import { creatorServices } from "../../data/creatorServices";
 
 export default function CreatorSelectModal({
   creator,
@@ -9,49 +13,170 @@ export default function CreatorSelectModal({
   onClose,
   onConfirm,
 }) {
+  const [selectedServiceId, setSelectedServiceId] = useState(
+    creatorServices[0].id
+  );
+
+  // Modal closed hone par kuch render nahi hoga
   if (!isOpen) {
     return null;
   }
 
+  // Selected service find karo
+  const selectedService = creatorServices.find(
+    (service) => service.id === selectedServiceId
+  );
+
+  // Price ko Indian number format mein convert karo
+  function formatPrice(price) {
+    return new Intl.NumberFormat("en-IN", {
+      maximumFractionDigits: 0,
+    }).format(price);
+  }
+
+  // Selected service parent component ko bhejo
+  function handleSelection() {
+    onConfirm(selectedService);
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[#DAD7CB] bg-[#ECEAE2] p-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Select Creator</h2>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-2 transition-colors hover:bg-[#DAD7CB]"
-            aria-label="Close modal"
-          >
-            <X size={18} />
-          </button>
+      <div className="relative w-full max-w-lg rounded-2xl border border-[#DAD7CB] bg-[#ECEAE2] p-6 shadow-xl">
+
+        {/* Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close modal"
+          className="absolute right-5 top-5 rounded-lg p-2 text-[#77746C] transition-colors hover:bg-[#DAD7CB]"
+        >
+          <X size={19} />
+        </button>
+
+        {/* Modal Heading */}
+        <div className="pr-10">
+          <h2 className="text-xl font-semibold">
+            Select Creator
+          </h2>
+
+          <p className="mt-2 text-sm text-[#77746C]">
+            Choose an Instagram service for your campaign.
+          </p>
         </div>
 
-        <p className="mt-2 text-sm text-[#77746C]">
-          Are you sure you want to select this creator for your project?
-        </p>
-
+        {/* Creator Information */}
         <div className="mt-6 flex items-center gap-4 rounded-xl bg-[#E6E3D6] p-4">
+
           <img
             src={creator.image}
             alt={creator.name}
             className="h-16 w-16 rounded-xl object-cover"
           />
 
-          <div>
-            <h3 className="text-sm font-semibold">{creator.name}</h3>
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold">
+              {creator.name}
+            </h3>
+
             <p className="mt-1 text-xs text-[#77746C]">
               {creator.username}
             </p>
-            <p className="mt-2 text-sm font-semibold">
-              ${creator.price}
+
+            <p className="mt-2 text-xs text-[#77746C]">
+              {creator.category}
             </p>
           </div>
+
         </div>
 
-        <div className="mt-6 flex gap-3">
+        {/* Instagram Service Selection */}
+        <div className="mt-6">
+
+          <label className="mb-2 block text-xs font-medium">
+            Select Instagram Service
+          </label>
+
+          <div className="relative">
+
+            <FaInstagram
+              size={17}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#77746C]"
+            />
+
+            <select
+              value={selectedServiceId}
+              onChange={(event) =>
+                setSelectedServiceId(event.target.value)
+              }
+              className="w-full appearance-none rounded-lg border border-[#DAD7CB] bg-[#F7F6F0] py-3 pl-10 pr-10 text-sm outline-none focus:border-[#22201E]"
+            >
+              {creatorServices.map((service) => (
+                <option
+                  key={service.id}
+                  value={service.id}
+                >
+                  {service.name}
+                </option>
+              ))}
+            </select>
+
+            <ChevronDown
+              size={17}
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#77746C]"
+            />
+
+          </div>
+
+        </div>
+
+        {/* Selected Service Details */}
+        <div className="mt-5 rounded-xl border border-[#DAD7CB] bg-[#E6E3D6] p-4">
+
+          <div className="flex items-center justify-between gap-3">
+
+            <div>
+              <p className="text-xs text-[#77746C]">
+                Selected Service
+              </p>
+
+              <h3 className="mt-1 text-sm font-semibold">
+                {selectedService.name}
+              </h3>
+            </div>
+
+            <div className="text-right">
+              <p className="text-lg font-semibold">
+                ₹{formatPrice(selectedService.minPrice)} – ₹
+                {formatPrice(selectedService.maxPrice)}
+              </p>
+
+              <p className="mt-1 text-[11px] text-[#77746C]">
+                {selectedService.unit}
+              </p>
+            </div>
+
+          </div>
+
+          <div className="my-4 border-t border-[#DAD7CB]" />
+
+          <p className="text-xs leading-6 text-[#77746C]">
+            {selectedService.description}
+          </p>
+
+        </div>
+
+        {/* Creator Description */}
+        <div className="mt-5">
+          <p className="text-xs leading-6 text-[#77746C]">
+            {creator.bio ||
+              "Explore this creator's Instagram content and choose a service for your campaign."}
+          </p>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="mt-7 flex gap-3">
+
           <button
             type="button"
             onClick={onClose}
@@ -62,13 +187,14 @@ export default function CreatorSelectModal({
 
           <button
             type="button"
-            onClick={onConfirm}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#22201E] px-4 py-3 text-xs font-medium text-white transition-colors hover:bg-[#3A3834]"
+            onClick={handleSelection}
+            className="flex-1 rounded-lg bg-[#22201E] px-4 py-3 text-xs font-medium text-white transition-colors hover:bg-[#3A3834]"
           >
-            <Check size={15} />
-            Confirm Selection
+            Select Creator
           </button>
+
         </div>
+
       </div>
     </div>
   );

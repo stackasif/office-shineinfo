@@ -39,7 +39,7 @@ export default function DiscoverCreators() {
   const [followersRange, setFollowersRange] = useState("all");
   const [sortBy, setSortBy] = useState("recommended");
   const [savedCreators, setSavedCreators] = useState([]);
-  const [visibleCount, setVisibleCount] = useState(8);
+  const [visibleCount, setVisibleCount] = useState(10);
 
   function toggleSavedCreator(username) {
     setSavedCreators((current) =>
@@ -50,35 +50,34 @@ export default function DiscoverCreators() {
   }
 
   const filteredCreators = useMemo(() => {
-    const search = searchText.trim().toLowerCase();
+  const search = searchText.trim().toLowerCase();
 
-    const result = creators.filter((creator) => {
-      const matchesSearch =
-        !search ||
-        creator.name.toLowerCase().includes(search) ||
-        creator.username.toLowerCase().includes(search) ||
-        creator.category.toLowerCase().includes(search);
+  // [...creators] se copy banate hain taaki original data na badle
+  const result = [...creators].reverse().filter((creator) => {
+    const matchesSearch =
+      !search ||
+      creator.name.toLowerCase().includes(search) ||
+      creator.username.toLowerCase().includes(search) ||
+      creator.category.toLowerCase().includes(search);
 
-      const matchesCategory = category === "all" || creator.category === category;
-      const matchesPlatform = platform === "all" || creator.platform === platform;
-      const matchesLocation = location === "all" || creator.location === location;
+    const matchesCategory = category === "all" || creator.category === category;
+    const matchesPlatform = platform === "all" || creator.platform === platform;
+    const matchesLocation = location === "all" || creator.location === location;
 
-      let matchesFollowers = true;
-      if (followersRange === "under50") matchesFollowers = creator.followers < 50;
-      if (followersRange === "50to100") matchesFollowers = creator.followers >= 50 && creator.followers <= 100;
-      if (followersRange === "over100") matchesFollowers = creator.followers > 100;
+    let matchesFollowers = true;
+    if (followersRange === "under50") matchesFollowers = creator.followers < 50;
+    if (followersRange === "50to100") matchesFollowers = creator.followers >= 50 && creator.followers <= 100;
+    if (followersRange === "over100") matchesFollowers = creator.followers > 100;
 
-      return matchesSearch && matchesCategory && matchesPlatform && matchesLocation && matchesFollowers;
-    });
+    return matchesSearch && matchesCategory && matchesPlatform && matchesLocation && matchesFollowers;
+  });
 
-    if (sortBy === "followers") {
-      result.sort((a, b) => b.followers - a.followers);
-    } else if (sortBy === "recent") {
-      result.reverse();
-    }
+  if (sortBy === "followers") {
+    result.sort((a, b) => b.followers - a.followers);
+  }
 
-    return result;
-  }, [searchText, category, platform, location, followersRange, sortBy]);
+  return result;
+}, [searchText, category, platform, location, followersRange, sortBy]);
 
   const visibleCreators = filteredCreators.slice(0, visibleCount);
 

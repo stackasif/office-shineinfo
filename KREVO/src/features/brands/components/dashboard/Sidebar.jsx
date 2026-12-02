@@ -11,7 +11,7 @@ const groups = [
     { label: "My Lists", href: "/dashboard/my-lists", icon: Bookmark },
   ]},
   { title: "Workspace", links: [
-    { label: "My Requests", href: "/dashboard/my-requests", icon: Send },
+    { label: "My Requests", href: "/dashboard/requests", icon: Send },
     { label: "Collaborations", href: "/dashboard/collaborations", icon: Handshake },
   ]},
   { title: "Account", links: [

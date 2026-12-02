@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -74,13 +73,21 @@ export default function CreatorFAQs() {
               />
             </button>
 
-            {openIndex === index && (
-              <div className="border-t border-[#DAD7CB] px-4 py-4">
-                <p className="text-xs leading-6 text-[#77746C]">
-                  {faq.answer}
-                </p>
+            <div
+              className={`grid transition-all duration-300 ease-in-out ${
+                openIndex === index
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <div className="border-t border-[#DAD7CB] px-4 py-4">
+                  <p className="text-xs leading-6 text-[#77746C]">
+                    {faq.answer}
+                  </p>
+                </div>
               </div>
-            )}
+            </div>
           </div>
         ))}
       </div>

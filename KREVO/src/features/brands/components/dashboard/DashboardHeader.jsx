@@ -6,7 +6,7 @@ const pageTitles = {
   "/dashboard": "Home",
   "/discover-creators": "Discover Creators",
   "/my-lists": "My Lists",
-  "/my-requests": "My Requests",
+  "/requests": "My Requests",
   "/collaborations": "Collaborations",
   "/business-profile": "Business Profile",
   "/settings": "Settings",
