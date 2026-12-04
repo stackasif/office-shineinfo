@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 
 import CampaignDetailsForm from "@/features/brands/components/checkout/CampaignDetailsForm";
 import ReviewRequest from "@/features/brands/components/checkout/ReviewRequest";
+import { createRequest } from "@/services/requests/requestService";
+import RequestSuccess from "@/features/brands/components/checkout/RequestSuccess";
 
 import Link from "next/link";
 import {
@@ -20,23 +22,37 @@ export default function CheckoutPage() {
   const [currentStep, setCurrentStep] = useState("details");
   const [campaignDetails, setCampaignDetails] = useState(null);
 
+  const [submittedRequest, setSubmittedRequest] = useState(null);
+
 
   const [checkoutData, setCheckoutData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const savedData = sessionStorage.getItem("krevo-checkout");
 
-    if (savedData) {
-      try {
-        setCheckoutData(JSON.parse(savedData));
-      } catch (error) {
-        console.error("Unable to load checkout data:", error);
+useEffect(() => {
+  const savedData = sessionStorage.getItem("krevo-checkout");
+
+  if (savedData) {
+    try {
+      const parsedData = JSON.parse(savedData);
+
+      setCheckoutData(parsedData);
+
+      const savedCampaignDetails = sessionStorage.getItem(
+        "krevo-campaign-details"
+      );
+
+      if (savedCampaignDetails) {
+        setCampaignDetails(JSON.parse(savedCampaignDetails));
       }
+    } catch (error) {
+      console.error("Unable to load checkout data:", error);
     }
+  }
 
-    setIsLoading(false);
-  }, []);
+  setIsLoading(false);
+}, []);
+
 
   function formatPrice(price) {
     return new Intl.NumberFormat("en-IN", {
@@ -75,6 +91,28 @@ export default function CheckoutPage() {
   }
 
   const { creator, selectedService } = checkoutData;
+
+  function handleSubmitRequest() {
+  const newRequest = createRequest({
+    creator,
+    selectedService,
+    campaignDetails,
+  });
+
+  if (!newRequest) {
+    alert("Unable to submit your request. Please try again.");
+    return;
+  }
+
+  setSubmittedRequest(newRequest);
+
+  sessionStorage.removeItem("krevo-checkout");
+  sessionStorage.removeItem("krevo-campaign-details");
+}
+
+if (submittedRequest) {
+  return <RequestSuccess request={submittedRequest} />;
+}
 
   return (
     <div className="min-h-screen bg-[#E6E3D6] px-5 py-8 text-[#22201E] sm:px-8 lg:px-12">
@@ -192,9 +230,7 @@ export default function CheckoutPage() {
     selectedService={selectedService}
     campaignDetails={campaignDetails}
     onBack={() => setCurrentStep("details")}
-    onSubmit={() => {
-      alert("Request submission will be implemented next.");
-    }}
+    onSubmit={handleSubmitRequest}
   />
 )}
 
