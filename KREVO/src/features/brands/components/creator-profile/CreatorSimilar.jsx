@@ -26,24 +26,30 @@ export default function CreatorSimilar({ creator }) {
             <Link
               key={item.id}
               href={item.href}
-              className="flex items-center gap-4 rounded-xl bg-[#E6E3D6] p-4 transition-colors hover:bg-[#DAD7CB]"
+              className="group flex items-center gap-4 rounded-xl bg-[#E6E3D6] p-4 transition-all duration-300 hover:-translate-y-1 hover:bg-[#DAD7CB]"
             >
               <img
                 src={item.image}
                 alt={item.name}
-                className="h-16 w-16 rounded-xl object-cover"
+                className="h-25 w-25 shrink-0 rounded-xl object-cover transition-transform duration-300 group-hover:scale-105"
               />
 
               <div className="min-w-0">
-                <h3 className="truncate text-sm font-semibold">
+                <h3 className="truncate text-sm font-semibold text-[#34322E]">
                   {item.name}
                 </h3>
+
                 <p className="mt-1 text-xs text-[#77746C]">
                   {item.category}
                 </p>
-                <p className="mt-2 text-xs font-medium">
+
+                <p className="mt-2 text-xs font-medium text-[#34322E]">
                   {item.followersDisplay}
                 </p>
+
+                <span className="mt-2 inline-block text-[11px] font-medium text-[#77746C] transition-colors group-hover:text-[#22201E]">
+                  View Profile →
+                </span>
               </div>
             </Link>
           ))}

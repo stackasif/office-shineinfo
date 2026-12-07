@@ -58,7 +58,7 @@ export default function CreatorFAQs() {
             <button
               type="button"
               onClick={() => toggleFAQ(index)}
-              className="flex w-full items-center justify-between gap-4 p-4 text-left"
+              className="flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left transition-colors duration-200 hover:bg-[#DAD7CB]"
               aria-expanded={openIndex === index}
             >
               <span className="text-sm font-medium">

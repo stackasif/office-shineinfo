@@ -1,22 +1,25 @@
 
 "use client";
+
 import { useRouter } from "next/navigation";
-import { useState,useEffect } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+
 import {
   ArrowLeft,
   Bookmark,
-  Check,
   MapPin,
   Users,
   BriefcaseBusiness,
+  TrendingUp,
+  Eye,
+  ExternalLink,
+  Languages,
 } from "lucide-react";
 
-import { createRequest } from "@/services/requests/requestService";
+import { FaInstagram } from "react-icons/fa6";
 
 import CreatorCheckoutDrawer from "./CreatorCheckoutDrawer";
-
-
 import CreatorPortfolio from "./CreatorPortfolio";
 import CreatorAbout from "./CreatorAbout";
 import CreatorExpertise from "./CreatorExpertise";
@@ -27,87 +30,157 @@ import CreatorSimilar from "./CreatorSimilar";
 import CreatorSelectModal from "./CreatorSelectModal";
 import CreatorToast from "./CreatorToast";
 
-
 import Sidebar from "../dashboard/Sidebar";
 import DashboardHeader from "../dashboard/DashboardHeader";
+
+// Indian Currency Formatter
+function formatINR(amount) {
+  if (amount === null || amount === undefined || amount === "") {
+    return "₹ —";
+  }
+
+  return `₹${Number(amount).toLocaleString("en-IN")}`;
+}
+
+// Rate Card Component
+function CreatorRateCard({ creator }) {
+  const rateCard = creator.rateCard || {};
+
+  const rateItems = [
+    {
+      label: "Instagram Reel",
+      value: rateCard.reel,
+    },
+    {
+      label: "Story (per frame / set)",
+      value: rateCard.story,
+    },
+    {
+      label: "Static Post / Carousel",
+      value: rateCard.staticPost,
+    },
+    {
+      label: "UGC Video (without posting)",
+      value: rateCard.ugcVideo,
+    },
+    {
+      label: "Bundle / Package",
+      value: rateCard.bundle,
+    },
+  ];
+
+  return (
+    <section className="mt-6 rounded-2xl border border-[#DAD7CB] bg-[#ECEAE2] p-5 sm:p-7">
+
+      <div className="mb-5">
+        <h2 className="text-lg font-semibold">
+          Rate Card
+        </h2>
+
+        <p className="mt-1 text-xs text-[#77746C]">
+          Creator pricing for different content deliverables.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {rateItems.map((item) => (
+          <div
+            key={item.label}
+            className="rounded-xl bg-[#E6E3D6] p-4"
+          >
+            <p className="text-xs text-[#77746C]">
+              {item.label}
+            </p>
+
+            <p className="mt-2 text-xl font-semibold">
+              {formatINR(item.value)}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Starting Price */}
+      <div className="mt-3 rounded-xl bg-[#E6E3D6] p-4">
+        <p className="text-xs text-[#77746C]">
+          Starting Price
+        </p>
+
+        <p className="mt-2 text-xl font-semibold">
+          {formatINR(creator.price)}
+        </p>
+      </div>
+    </section>
+  );
+}
 
 export default function CreatorProfile({ creator }) {
   const router = useRouter();
 
   const [isCheckoutDrawerOpen, setIsCheckoutDrawerOpen] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
-
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [isToastVisible, setIsToastVisible] = useState(false);
   const [isSelectModalOpen, setIsSelectModalOpen] = useState(false);
 
+  // Creator Selection
   function handleCreatorSelection(service) {
-  setSelectedService(service);
-  setIsSelectModalOpen(false);
-  setIsCheckoutDrawerOpen(true);
-}
-
-function handleCheckout() {
-  if (!selectedService) {
-    return;
+    setSelectedService(service);
+    setIsSelectModalOpen(false);
+    setIsCheckoutDrawerOpen(true);
   }
 
-  const checkoutData = {
-    creator,
-    selectedService,
-  };
+  // Proceed to Checkout
+  function handleCheckout() {
+    if (!selectedService) return;
 
-  sessionStorage.setItem(
-    "krevo-checkout",
-    JSON.stringify(checkoutData)
-  );
+    const checkoutData = {
+      creator,
+      selectedService,
+    };
 
-  router.push("/dashboard/checkout");
-}
-
-
-  useEffect(() => {
-
-  const savedCreators = JSON.parse(
-    localStorage.getItem("krevo-saved-creators") || "[]"
-  );
-
-  setIsSaved(savedCreators.includes(creator.slug));
-}, [creator.slug]);
-
-function toggleSaveCreator() {
-  const savedCreators = JSON.parse(
-    localStorage.getItem("krevo-saved-creators") || "[]"
-  );
-
-  let updatedCreators;
-
-  if (savedCreators.includes(creator.slug)) {
-    updatedCreators = savedCreators.filter(
-      (slug) => slug !== creator.slug
+    sessionStorage.setItem(
+      "krevo-checkout",
+      JSON.stringify(checkoutData)
     );
-  } else {
-    updatedCreators = [...savedCreators, creator.slug];
+
+    router.push("/dashboard/checkout");
   }
 
-  localStorage.setItem(
-    "krevo-saved-creators",
-    JSON.stringify(updatedCreators)
-  );
+  // Check Saved Creator
+  useEffect(() => {
+    const savedCreators = JSON.parse(
+      localStorage.getItem("krevo-saved-creators") || "[]"
+    );
 
-  setIsSaved(updatedCreators.includes(creator.slug));
-}
+    setIsSaved(savedCreators.includes(creator.slug));
+  }, [creator.slug]);
 
-function handleConfirmSelection() {
-  createRequest(creator);
+  // Save / Unsave Creator
+  function toggleSaveCreator() {
+    const savedCreators = JSON.parse(
+      localStorage.getItem("krevo-saved-creators") || "[]"
+    );
 
-  setIsSelectModalOpen(false);
-  setIsToastVisible(true);
-}
+    let updatedCreators;
 
+    if (savedCreators.includes(creator.slug)) {
+      updatedCreators = savedCreators.filter(
+        (slug) => slug !== creator.slug
+      );
+    } else {
+      updatedCreators = [...savedCreators, creator.slug];
+    }
 
+    localStorage.setItem(
+      "krevo-saved-creators",
+      JSON.stringify(updatedCreators)
+    );
 
+    setIsSaved(updatedCreators.includes(creator.slug));
+  }
+
+  // Sidebar
   function openSidebar() {
     setIsSidebarOpen(true);
   }
@@ -116,19 +189,54 @@ function handleConfirmSelection() {
     setIsSidebarOpen(false);
   }
 
+  // Instagram Profile URL
+  const instagramUrl =
+    creator.instagramUrl ||
+    (creator.username
+      ? `https://www.instagram.com/${creator.username.replace("@", "")}/`
+      : null);
+
+  // Creator Content Languages
+  const contentLanguages = Array.isArray(creator.languages)
+    ? creator.languages
+    : creator.languages
+      ? [creator.languages]
+      : [];
+
+  // Key Statistics
+  const stats = [
+    {
+      label: "Followers",
+      value: creator.followersDisplay || "—",
+      icon: Users,
+    },
+    {
+      label: "Engagement Rate",
+      value: creator.engagementRate || "—",
+      icon: TrendingUp,
+    },
+    {
+      label: "Avg Reel Views",
+      value: creator.avgReelViews || "—",
+      icon: Eye,
+    },
+    {
+      label: "Completed Projects",
+      value: creator.projects ?? "—",
+      icon: BriefcaseBusiness,
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-[#E6E3D6] text-[#22201E]">
 
-      {/* Dashboard Sidebar */}
       <Sidebar
         isOpen={isSidebarOpen}
         onClose={closeSidebar}
       />
 
-      {/* Main Dashboard Area */}
       <div className="min-h-screen lg:pl-[238px]">
 
-        {/* Dashboard Header */}
         <DashboardHeader onMenuClick={openSidebar} />
 
         <main className="px-4 pb-12 pt-24 sm:px-6 lg:px-8">
@@ -144,7 +252,7 @@ function handleConfirmSelection() {
             </Link>
           </div>
 
-          {/* Creator Profile Card */}
+          {/* Creator Header */}
           <section className="rounded-2xl border border-[#DAD7CB] bg-[#ECEAE2] p-5 sm:p-7">
 
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -152,57 +260,77 @@ function handleConfirmSelection() {
               {/* Creator Information */}
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
 
-                {/* Profile Image */}
                 <img
                   src={creator.image}
                   alt={creator.alt || creator.name}
                   className="h-28 w-28 rounded-2xl object-cover"
                 />
 
-                {/* Creator Details */}
                 <div>
 
+                  {/* Name */}
                   <h1 className="text-2xl font-semibold tracking-tight">
                     {creator.name}
                   </h1>
 
-                  <p className="mt-1 text-sm text-[#77746C]">
-                    {creator.username}
-                  </p>
-
-                  {/* Category */}
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-
-                    <span className="rounded-full bg-[#E6E3D6] px-3 py-1 text-xs font-medium">
-                      {creator.category}
-                    </span>
-
-                    <span className="rounded-full bg-[#E6E3D6] px-3 py-1 text-xs text-[#77746C]">
-                      {creator.platform}
-                    </span>
-
+                  {/* Instagram Username */}
+                  <div className="mt-1 flex items-center gap-2 text-sm text-[#77746C]">
+                    <FaInstagram size={15} />
+                    <span>{creator.username || "—"}</span>
                   </div>
 
                   {/* Location */}
-                  {creator.location && (
-                    <div className="mt-3 flex items-center gap-1.5 text-xs text-[#77746C]">
-                      <MapPin size={14} />
-                      {creator.location}
-                    </div>
-                  )}
+                  <div className="mt-2 flex items-center gap-1.5 text-xs text-[#77746C]">
+                    <MapPin size={14} />
+                    {creator.location || "—"}
+                  </div>
 
-                  {/* Bio */}
+                  {/* Content Languages */}
+                  <div className="mt-2 flex items-center gap-1.5 text-xs text-[#77746C]">
+                    <Languages size={14} />
+
+                    {contentLanguages.length > 0
+                      ? contentLanguages.join(", ")
+                      : "—"}
+                  </div>
+
+                  {/* Category */}
+                  <div className="mt-3">
+                    <span className="inline-block rounded-full bg-[#E6E3D6] px-3 py-1 text-xs font-medium">
+                      {creator.category || "—"}
+                    </span>
+                  </div>
+
+                  {/* Short Bio */}
                   <p className="mt-3 max-w-xl text-sm leading-6 text-[#77746C]">
-                    {creator.bio || "Creator profile details coming soon."}
+                    {creator.bio || "Bio not added yet."}
                   </p>
+
+                  {/* View Instagram */}
+                  {instagramUrl ? (
+                    <a
+                      href={instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-[#555149] transition-colors hover:text-[#22201E]"
+                    >
+                      <FaInstagram size={14} />
+                      View on Instagram
+                      <ExternalLink size={12} />
+                    </a>
+                  ) : (
+                    <span className="mt-3 inline-flex items-center gap-2 text-xs text-[#77746C]">
+                      <FaInstagram size={14} />
+                      Instagram link not added yet
+                    </span>
+                  )}
 
                 </div>
               </div>
 
               {/* Profile Actions */}
-
               <div className="flex flex-wrap items-center gap-3">
-                {/* Save Creator Button */}
+
                 <button
                   type="button"
                   onClick={toggleSaveCreator}
@@ -212,10 +340,10 @@ function handleConfirmSelection() {
                     size={16}
                     fill={isSaved ? "currentColor" : "none"}
                   />
+
                   {isSaved ? "Saved" : "Save Creator"}
                 </button>
 
-                {/* Select Creator Button */}
                 <button
                   type="button"
                   onClick={() => setIsSelectModalOpen(true)}
@@ -223,62 +351,61 @@ function handleConfirmSelection() {
                 >
                   Select Creator →
                 </button>
+
               </div>
-
-
             </div>
 
-            {/* Creator Statistics */}
-            <div className="mt-7 grid grid-cols-1 gap-3 border-t border-[#DAD7CB] pt-6 sm:grid-cols-3">
+            {/* Key Statistics */}
+            <div className="mt-7 grid grid-cols-1 gap-3 border-t border-[#DAD7CB] pt-6 sm:grid-cols-2 lg:grid-cols-4">
 
-              <div className="rounded-xl bg-[#E6E3D6] p-4">
-                <div className="flex items-center gap-2 text-xs text-[#77746C]">
-                  <Users size={15} />
-                  Audience
-                </div>
+              {stats.map((item) => {
+                const Icon = item.icon;
 
-                <p className="mt-2 text-xl font-semibold">
-                  {creator.followersDisplay}
-                </p>
+                return (
+                  <div
+                    key={item.label}
+                    className="rounded-xl bg-[#E6E3D6] p-4"
+                  >
+                    <div className="flex items-center gap-2 text-xs text-[#77746C]">
+                      <Icon size={15} />
+                      {item.label}
+                    </div>
 
-                <p className="mt-1 text-[11px] text-[#77746C]">
-                  {creator.platform} followers / subscribers
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-[#E6E3D6] p-4">
-                <div className="flex items-center gap-2 text-xs text-[#77746C]">
-                  <BriefcaseBusiness size={15} />
-                  Completed Projects
-                </div>
-
-                <p className="mt-2 text-xl font-semibold">
-                  {creator.projects}
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-[#E6E3D6] p-4">
-                <div className="flex items-center gap-2 text-xs text-[#77746C]">
-                  <Check size={15} />
-                  Demo Price
-                </div>
-
-                <p className="mt-2 text-xl font-semibold">
-                  ${creator.price}
-                </p>
-              </div>
+                    <p className="mt-2 text-xl font-semibold">
+                      {item.value}
+                    </p>
+                  </div>
+                );
+              })}
 
             </div>
-
           </section>
+
+          {/* 1. Rate Card */}
+          <CreatorRateCard creator={creator} />
+
+          {/* 2. Creator Portfolio */}
           <CreatorPortfolio portfolio={creator.portfolio || []} />
-          <CreatorAbout creator={creator} />
-          <CreatorExpertise creator={creator} />
+
+          {/* 3. Performance & Audience */}
           <CreatorInsights creator={creator} />
+
+          {/* 4. About the Creator */}
+          <CreatorAbout creator={creator} />
+
+          {/* 5. Content Expertise */}
+          <CreatorExpertise creator={creator} />
+
+          {/* 6. Previous Collaborations */}
           <CreatorCollaborations creator={creator} />
-          <CreatorFAQs />
+
+          {/* 7. Similar Creators */}
           <CreatorSimilar creator={creator} />
 
+          {/* 8. FAQs */}
+          <CreatorFAQs creator={creator} />
+
+          {/* Creator Selection Modal */}
           <CreatorSelectModal
             creator={creator}
             isOpen={isSelectModalOpen}
@@ -286,12 +413,14 @@ function handleConfirmSelection() {
             onConfirm={handleCreatorSelection}
           />
 
+          {/* Toast */}
           <CreatorToast
             message="Creator selected successfully!"
             isVisible={isToastVisible}
             onClose={() => setIsToastVisible(false)}
           />
 
+          {/* Checkout Drawer */}
           <CreatorCheckoutDrawer
             isOpen={isCheckoutDrawerOpen}
             onClose={() => setIsCheckoutDrawerOpen(false)}
