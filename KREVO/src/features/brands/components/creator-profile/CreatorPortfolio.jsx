@@ -1,15 +1,14 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
-import { Play, Eye, X, Image as ImageIcon, Video } from "lucide-react";
+import { useMemo, useState, useEffect } from "react";
+import { Play, Eye, X, Video } from "lucide-react";
 
 const demoPortfolio = [
   {
     id: "demo-1",
     type: "video",
     title: "Product Showcase Reel",
-    category: "Product Promotion",
     views: "24.5K",
     thumbnail:
       "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&q=85",
@@ -18,18 +17,8 @@ const demoPortfolio = [
   },
   {
     id: "demo-2",
-    type: "photo",
-    title: "Lifestyle Photography",
-    category: "Lifestyle",
-    views: "12.8K",
-    thumbnail:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700&q=85",
-  },
-  {
-    id: "demo-3",
     type: "video",
-    title: "Daily Lifestyle Reel",
-    category: "Lifestyle",
+    title: "Lifestyle Reel",
     views: "18.2K",
     thumbnail:
       "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=700&q=85",
@@ -37,19 +26,9 @@ const demoPortfolio = [
       "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
   },
   {
-    id: "demo-4",
-    type: "photo",
-    title: "Fashion Editorial",
-    category: "Fashion",
-    views: "9.6K",
-    thumbnail:
-      "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700&q=85",
-  },
-  {
-    id: "demo-5",
+    id: "demo-3",
     type: "video",
-    title: "Creative Brand Campaign",
-    category: "Brand Campaign",
+    title: "Brand Campaign",
     views: "32.1K",
     thumbnail:
       "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=700&q=85",
@@ -57,128 +36,129 @@ const demoPortfolio = [
       "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
   },
   {
-    id: "demo-6",
-    type: "photo",
-    title: "Creative Portrait Shoot",
-    category: "Photography",
+    id: "demo-4",
+    type: "video",
+    title: "Fashion Reel",
     views: "15.4K",
     thumbnail:
-      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=700&q=85",
+      "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700&q=85",
+    video:
+      "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
   },
 ];
 
 export default function CreatorPortfolio({ portfolio = [] }) {
-  const [activeFilter, setActiveFilter] = useState("All");
   const [selectedItem, setSelectedItem] = useState(null);
 
   const portfolioItems = useMemo(() => {
-    if (Array.isArray(portfolio) && portfolio.length > 0) {
-      return portfolio.map((item, index) => ({
+    if (!Array.isArray(portfolio)) {
+      return demoPortfolio;
+    }
+
+    const videoItems = portfolio
+      .filter((item) => item.type === "video" || item.video)
+      .slice(0, 4)
+      .map((item, index) => ({
         ...item,
         id: item.id || `portfolio-${index}`,
-        type: item.type || (item.video ? "video" : "photo"),
+        type: "video",
+        title: item.title || "Creator Video",
+        views: item.views || "—",
         thumbnail:
           item.thumbnail ||
           item.image ||
           "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700&q=85",
-        title: item.title || "Creator Content",
-        views: item.views || "—",
       }));
-    }
 
-    return demoPortfolio;
+    return videoItems.length > 0 ? videoItems : demoPortfolio;
   }, [portfolio]);
 
-  const filteredPortfolio = portfolioItems.filter((item) => {
-    if (activeFilter === "All") return true;
-    if (activeFilter === "Videos") return item.type === "video";
-    if (activeFilter === "Photos") return item.type === "photo";
-    return true;
-  });
+  const isDemoPortfolio =
+    !Array.isArray(portfolio) ||
+    !portfolio.some((item) => item.type === "video" || item.video);
 
-  const filters = [
-    { label: "All", count: portfolioItems.length },
-    {
-      label: "Videos",
-      count: portfolioItems.filter((item) => item.type === "video").length,
-    },
-    {
-      label: "Photos",
-      count: portfolioItems.filter((item) => item.type === "photo").length,
-    },
-  ];
+  // Close modal using Escape key
+  useEffect(() => {
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setSelectedItem(null);
+      }
+    }
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  // Prevent background scrolling while modal is open
+  useEffect(() => {
+    if (!selectedItem) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selectedItem]);
 
   return (
     <>
-      <section className="mt-6 rounded-2xl border border-[#DAD7CB] bg-[#ECEAE2] p-5 sm:p-7">
+      <section className="mt-5 rounded-2xl border border-[#DAD7CB] bg-[#ECEAE2] p-4 sm:mt-6 sm:p-6 lg:p-7">
+
         {/* Section Header */}
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-lg font-semibold">Creator Portfolio</h2>
+        <div className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold">
+              Creator Portfolio
+            </h2>
+
             <p className="mt-1 text-xs text-[#77746C]">
-              Explore videos and photos created by this creator.
+              Watch videos created by this creator.
             </p>
           </div>
 
-          <span className="w-fit rounded-full bg-[#E6E3D6] px-3 py-1.5 text-xs text-[#77746C]">
-            {portfolioItems.length} Projects
+          <span className="shrink-0 rounded-full bg-[#E6E3D6] px-3 py-1.5 text-xs text-[#77746C]">
+            {portfolioItems.length} Videos
           </span>
         </div>
 
-        {/* Filter Tabs */}
-        <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-[#DAD7CB] pb-4">
-          {filters.map((filter) => (
-            <button
-              key={filter.label}
-              type="button"
-              onClick={() => setActiveFilter(filter.label)}
-              className={`rounded-lg px-4 py-2 text-xs font-medium transition-colors ${
-                activeFilter === filter.label
-                  ? "bg-[#22201E] text-white"
-                  : "bg-[#E6E3D6] text-[#77746C] hover:bg-[#DAD7CB]"
-              }`}
-            >
-              {filter.label}
-              <span className="ml-2 opacity-70">{filter.count}</span>
-            </button>
-          ))}
-        </div>
+        {/* Video Grid */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
 
-        {/* Portfolio Grid */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {filteredPortfolio.map((item) => (
+          {portfolioItems.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setSelectedItem(item)}
-              className="group relative overflow-hidden rounded-xl bg-[#DAD7CB] text-left"
+              aria-label={`Play ${item.title}`}
+              className="group min-w-0 overflow-hidden rounded-xl bg-[#E6E3D6] text-left transition-all duration-300 hover:-translate-y-1 hover:bg-[#DAD7CB]"
             >
-              <div className="relative aspect-[4/5] overflow-hidden">
+
+              {/* Video Thumbnail */}
+              <div className="relative aspect-[4/5] overflow-hidden bg-[#DAD7CB]">
+
                 <img
                   src={item.thumbnail}
                   alt={item.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
 
-                {/* Dark Overlay */}
                 <div className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/30" />
 
-                {/* Video Play Icon */}
-                {item.type === "video" && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[#22201E] shadow-lg">
-                      <Play size={18} fill="currentColor" />
-                    </div>
+                {/* Play Button */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[#22201E] shadow-lg transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12">
+                    <Play size={19} fill="currentColor" />
                   </div>
-                )}
+                </div>
 
-                {/* Content Type */}
-                <div className="absolute right-3 top-3 rounded-md bg-black/45 p-2 text-white">
-                  {item.type === "video" ? (
-                    <Video size={15} />
-                  ) : (
-                    <ImageIcon size={15} />
-                  )}
+                {/* Video Icon */}
+                <div className="absolute right-3 top-3 rounded-md bg-black/50 p-2 text-white">
+                  <Video size={15} />
                 </div>
 
                 {/* Views */}
@@ -186,82 +166,92 @@ export default function CreatorPortfolio({ portfolio = [] }) {
                   <Eye size={14} />
                   {item.views}
                 </div>
+
               </div>
 
-              {/* Card Details */}
+              {/* Video Title */}
               <div className="p-3">
                 <p className="truncate text-xs font-semibold text-[#34322E]">
                   {item.title}
                 </p>
-                <p className="mt-1 text-[10px] text-[#77746C]">
-                  {item.category || (item.type === "video" ? "Video" : "Photo")}
-                </p>
               </div>
+
             </button>
           ))}
+
         </div>
 
-        {filteredPortfolio.length === 0 && (
-          <div className="py-12 text-center text-sm text-[#77746C]">
-            No content available in this category.
-          </div>
-        )}
-
         {/* Demo Notice */}
-        {portfolio.length === 0 && (
-          <p className="mt-5 text-[10px] text-[#99958B]">
-            Sample portfolio content for demonstration purposes only.
+        {isDemoPortfolio && (
+          <p className="mt-4 text-[10px] text-[#99958B]">
+            Illustrative portfolio content for demonstration purposes.
           </p>
         )}
+
       </section>
 
-      {/* Preview Modal */}
+      {/* Video Preview Modal */}
       {selectedItem && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-5"
           onClick={() => setSelectedItem(null)}
         >
+
           <div
-            className="relative max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-[#ECEAE2] p-3 sm:p-5"
+            className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-xl bg-[#ECEAE2] p-3 sm:max-h-[calc(100dvh-2.5rem)] sm:rounded-2xl sm:p-5"
             onClick={(event) => event.stopPropagation()}
           >
+
+            {/* Close Button */}
             <button
               type="button"
               onClick={() => setSelectedItem(null)}
-              className="absolute right-5 top-5 z-10 rounded-full bg-black/60 p-2 text-white hover:bg-black"
+              aria-label="Close video preview"
+              className="absolute right-5 top-5 z-10 rounded-full bg-black/60 p-2 text-white transition-colors hover:bg-black"
             >
               <X size={18} />
             </button>
 
-            <div className="flex max-h-[70vh] justify-center overflow-hidden rounded-xl bg-black">
-              {selectedItem.type === "video" && selectedItem.video ? (
+            {/* Video Player */}
+            <div className="flex max-h-[65dvh] justify-center overflow-hidden rounded-xl bg-black sm:max-h-[70dvh]">
+
+              {selectedItem.video ? (
                 <video
+                  key={selectedItem.id}
                   src={selectedItem.video}
                   poster={selectedItem.thumbnail}
                   controls
                   autoPlay
-                  className="max-h-[70vh] w-full object-contain"
+                  playsInline
+                  className="max-h-[65dvh] w-full object-contain sm:max-h-[70dvh]"
                 />
               ) : (
-                <img
-                  src={selectedItem.thumbnail}
-                  alt={selectedItem.title}
-                  className="max-h-[70vh] w-full object-contain"
-                />
+                <div className="relative flex w-full items-center justify-center">
+                  <img
+                    src={selectedItem.thumbnail}
+                    alt={selectedItem.title}
+                    className="max-h-[65dvh] w-full object-contain"
+                  />
+
+                  <p className="absolute bottom-4 left-0 right-0 text-center text-xs text-white">
+                    Video preview is not available.
+                  </p>
+                </div>
               )}
+
             </div>
 
-            <div className="px-1 pt-4">
-              <h3 className="text-sm font-semibold text-[#22201E]">
+            {/* Video Information */}
+            <div className="px-1 pt-3 sm:pt-4">
+              <h3 className="break-words text-sm font-semibold text-[#22201E]">
                 {selectedItem.title}
               </h3>
-              <p className="mt-1 text-xs text-[#77746C]">
-                {selectedItem.category || "Creator Content"}
-              </p>
             </div>
+
           </div>
         </div>
       )}
+
     </>
   );
 }
