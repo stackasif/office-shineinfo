@@ -17,34 +17,64 @@ export default function CreatorSelectModal({
     creatorServices[0].id
   );
 
-  // Modal closed hone par kuch render nahi hoga
-  if (!isOpen) {
+  if (!isOpen || !creator) {
     return null;
   }
 
-  // Selected service find karo
+  // Creator ke rate card se service price find karo
+  const rateCard = creator.rateCard || {};
+
+  const rateCardMapping = {
+    "instagram-reel": "reel",
+    "instagram-story": "story",
+    "instagram-feed-post": "staticPost",
+    "ugc-video": "ugcVideo",
+  };
+
   const selectedService = creatorServices.find(
     (service) => service.id === selectedServiceId
   );
 
-  // Price ko Indian number format mein convert karo
-  function formatPrice(price) {
-    return new Intl.NumberFormat("en-IN", {
-      maximumFractionDigits: 0,
-    }).format(price);
+  // Individual creator price
+  function getServicePrice(service) {
+    const rateCardKey = rateCardMapping[service.id];
+
+    if (!rateCardKey) {
+      return null;
+    }
+
+    const price = rateCard[rateCardKey];
+
+    return typeof price === "number" && price > 0
+      ? price
+      : null;
   }
 
-  // Selected service parent component ko bhejo
+  function formatPrice(price) {
+    if (price === null || price === undefined) {
+      return "Not Available";
+    }
+
+    return `₹${Number(price).toLocaleString("en-IN")}`;
+  }
+
+  const selectedPrice = selectedService
+    ? getServicePrice(selectedService)
+    : null;
+
   function handleSelection() {
-    onConfirm(selectedService);
+    if (selectedPrice === null) return;
+
+    onConfirm({
+      ...selectedService,
+      price: selectedPrice,
+    });
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-
       <div className="relative w-full max-w-lg rounded-2xl border border-[#DAD7CB] bg-[#ECEAE2] p-6 shadow-xl">
 
-        {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
@@ -54,7 +84,6 @@ export default function CreatorSelectModal({
           <X size={19} />
         </button>
 
-        {/* Modal Heading */}
         <div className="pr-10">
           <h2 className="text-xl font-semibold">
             Select Creator
@@ -67,7 +96,6 @@ export default function CreatorSelectModal({
 
         {/* Creator Information */}
         <div className="mt-6 flex items-center gap-4 rounded-xl bg-[#E6E3D6] p-4">
-
           <img
             src={creator.image}
             alt={creator.name}
@@ -87,18 +115,15 @@ export default function CreatorSelectModal({
               {creator.category}
             </p>
           </div>
-
         </div>
 
-        {/* Instagram Service Selection */}
+        {/* Service Selection */}
         <div className="mt-6">
-
           <label className="mb-2 block text-xs font-medium">
             Select Instagram Service
           </label>
 
           <div className="relative">
-
             <FaInstagram
               size={17}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-[#77746C]"
@@ -111,60 +136,62 @@ export default function CreatorSelectModal({
               }
               className="w-full appearance-none rounded-lg border border-[#DAD7CB] bg-[#F7F6F0] py-3 pl-10 pr-10 text-sm outline-none focus:border-[#22201E]"
             >
-              {creatorServices.map((service) => (
-                <option
-                  key={service.id}
-                  value={service.id}
-                >
-                  {service.name}
-                </option>
-              ))}
+              {creatorServices.map((service) => {
+                const price = getServicePrice(service);
+                const isAvailable = price !== null;
+
+                return (
+                  <option
+                    key={service.id}
+                    value={service.id}
+                    disabled={!isAvailable}
+                  >
+                    {service.name}
+                    {isAvailable ? "" : " (Not Available)"}
+                  </option>
+                );
+              })}
             </select>
 
             <ChevronDown
               size={17}
               className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#77746C]"
             />
-
           </div>
-
         </div>
 
         {/* Selected Service Details */}
-        <div className="mt-5 rounded-xl border border-[#DAD7CB] bg-[#E6E3D6] p-4">
+        {selectedService && (
+          <div className="mt-5 rounded-xl border border-[#DAD7CB] bg-[#E6E3D6] p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs text-[#77746C]">
+                  Selected Service
+                </p>
 
-          <div className="flex items-center justify-between gap-3">
+                <h3 className="mt-1 text-sm font-semibold">
+                  {selectedService.name}
+                </h3>
+              </div>
 
-            <div>
-              <p className="text-xs text-[#77746C]">
-                Selected Service
-              </p>
+              <div className="text-right">
+                <p className="text-lg font-semibold">
+                  {formatPrice(selectedPrice)}
+                </p>
 
-              <h3 className="mt-1 text-sm font-semibold">
-                {selectedService.name}
-              </h3>
+                <p className="mt-1 text-[11px] text-[#77746C]">
+                  {selectedService.unit}
+                </p>
+              </div>
             </div>
 
-            <div className="text-right">
-              <p className="text-lg font-semibold">
-                ₹{formatPrice(selectedService.minPrice)} – ₹
-                {formatPrice(selectedService.maxPrice)}
-              </p>
+            <div className="my-4 border-t border-[#DAD7CB]" />
 
-              <p className="mt-1 text-[11px] text-[#77746C]">
-                {selectedService.unit}
-              </p>
-            </div>
-
+            <p className="text-xs leading-6 text-[#77746C]">
+              {selectedService.description}
+            </p>
           </div>
-
-          <div className="my-4 border-t border-[#DAD7CB]" />
-
-          <p className="text-xs leading-6 text-[#77746C]">
-            {selectedService.description}
-          </p>
-
-        </div>
+        )}
 
         {/* Creator Description */}
         <div className="mt-5">
@@ -176,7 +203,6 @@ export default function CreatorSelectModal({
 
         {/* Action Buttons */}
         <div className="mt-7 flex gap-3">
-
           <button
             type="button"
             onClick={onClose}
@@ -188,13 +214,12 @@ export default function CreatorSelectModal({
           <button
             type="button"
             onClick={handleSelection}
-            className="flex-1 rounded-lg bg-[#22201E] px-4 py-3 text-xs font-medium text-white transition-colors hover:bg-[#3A3834]"
+            disabled={selectedPrice === null}
+            className="flex-1 rounded-lg bg-[#22201E] px-4 py-3 text-xs font-medium text-white transition-colors hover:bg-[#3A3834] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Select Creator
           </button>
-
         </div>
-
       </div>
     </div>
   );

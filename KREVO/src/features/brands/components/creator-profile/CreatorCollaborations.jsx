@@ -3,215 +3,171 @@ const demoCollaborations = {
   fashion: [
     {
       brand: "Urban Threads",
-      category: "Fashion & Apparel",
       campaign: "Summer Collection Launch",
-      description: "Created fashion reels and styling content for a seasonal collection.",
-      deliverables: ["2 Reels", "3 Stories"],
       views: "42.5K",
       engagement: "5.8%",
+      image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900",
     },
     {
       brand: "Style Avenue",
-      category: "Fashion",
       campaign: "Everyday Essentials",
-      description: "Showcased everyday outfits and styling combinations.",
-      deliverables: ["1 Reel", "4 Stories"],
       views: "31.2K",
       engagement: "4.9%",
+      image: "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=900",
     },
     {
       brand: "The Wardrobe Co.",
-      category: "Lifestyle",
       campaign: "New Season Campaign",
-      description: "Produced lifestyle and product showcase content.",
-      deliverables: ["2 Reels", "2 Photos"],
       views: "28.7K",
       engagement: "5.2%",
+      image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=900",
     },
   ],
 
   beauty: [
     {
       brand: "Glow Theory",
-      category: "Beauty & Skincare",
       campaign: "Daily Skincare Routine",
-      description: "Created skincare demonstration and product review content.",
-      deliverables: ["2 Reels", "3 Stories"],
       views: "56.8K",
       engagement: "6.4%",
+      image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=900",
     },
     {
       brand: "Pure Radiance",
-      category: "Beauty",
       campaign: "Glow Up Campaign",
-      description: "Showcased beauty products through creative tutorials.",
-      deliverables: ["1 Reel", "2 Stories"],
       views: "38.4K",
       engagement: "5.7%",
+      image: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?w=900",
     },
     {
       brand: "Blush Studio",
-      category: "Cosmetics",
       campaign: "Everyday Makeup Edit",
-      description: "Created makeup tutorials and product-focused content.",
-      deliverables: ["2 Reels", "2 Photos"],
       views: "44.6K",
       engagement: "6.1%",
+      image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=900",
     },
   ],
 
   food: [
     {
       brand: "Bite Street",
-      category: "Food & Beverages",
       campaign: "Food Discovery Series",
-      description: "Created food review reels and restaurant showcase content.",
-      deliverables: ["2 Reels", "3 Stories"],
       views: "63.2K",
       engagement: "7.2%",
+      image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=900",
     },
     {
       brand: "Daily Brew",
-      category: "Cafe & Beverages",
       campaign: "Coffee Moments",
-      description: "Showcased cafe experiences and beverage products.",
-      deliverables: ["1 Reel", "3 Stories"],
       views: "35.7K",
       engagement: "5.6%",
+      image: "https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=900",
     },
     {
       brand: "Fresh Table",
-      category: "Food",
       campaign: "Fresh Flavours Campaign",
-      description: "Produced creative food photography and recipe videos.",
-      deliverables: ["2 Reels", "2 Photos"],
       views: "48.9K",
       engagement: "6.8%",
+      image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=900",
     },
   ],
 
   fitness: [
     {
       brand: "Active Core",
-      category: "Fitness & Sports",
       campaign: "Fitness Transformation",
-      description: "Created workout demonstrations and fitness lifestyle content.",
-      deliverables: ["2 Reels", "3 Stories"],
       views: "51.4K",
       engagement: "6.9%",
+      image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=900",
     },
     {
       brand: "Fit Fuel",
-      category: "Nutrition",
       campaign: "Healthy Living Campaign",
-      description: "Showcased nutrition products and healthy lifestyle routines.",
-      deliverables: ["1 Reel", "4 Stories"],
       views: "39.8K",
       engagement: "5.8%",
+      image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=900",
     },
     {
       brand: "Motion Wear",
-      category: "Sportswear",
       campaign: "Performance Collection",
-      description: "Created sportswear product demonstrations.",
-      deliverables: ["2 Reels", "2 Photos"],
       views: "46.3K",
       engagement: "6.2%",
+      image: "https://images.unsplash.com/photo-1534258936925-c58bed479fcb?w=900",
     },
   ],
 
   travel: [
     {
       brand: "Wander Stay",
-      category: "Travel & Hospitality",
       campaign: "Weekend Getaway",
-      description: "Created destination reels and hotel experience content.",
-      deliverables: ["2 Reels", "3 Stories"],
       views: "72.6K",
       engagement: "7.5%",
+      image: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=900",
     },
     {
       brand: "Explore More",
-      category: "Travel",
       campaign: "Hidden Destinations",
-      description: "Showcased travel destinations through visual storytelling.",
-      deliverables: ["1 Reel", "4 Stories"],
       views: "58.3K",
       engagement: "6.7%",
+      image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900",
     },
     {
       brand: "Stay Collective",
-      category: "Hospitality",
       campaign: "Luxury Stay Experience",
-      description: "Produced hotel photography and experience-based reels.",
-      deliverables: ["2 Reels", "2 Photos"],
       views: "49.2K",
       engagement: "5.9%",
+      image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=900",
     },
   ],
 
   lifestyle: [
     {
       brand: "Living Space",
-      category: "Home & Lifestyle",
       campaign: "Everyday Living",
-      description: "Created lifestyle content featuring home and everyday products.",
-      deliverables: ["2 Reels", "3 Stories"],
       views: "41.7K",
       engagement: "5.9%",
+      image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900",
     },
     {
       brand: "Daily Edit",
-      category: "Lifestyle",
       campaign: "A Day in My Life",
-      description: "Produced relatable lifestyle videos and product showcases.",
-      deliverables: ["1 Reel", "3 Stories"],
       views: "34.5K",
       engagement: "5.4%",
+      image: "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=900",
     },
     {
       brand: "Home Aura",
-      category: "Home Decor",
       campaign: "Space Makeover",
-      description: "Showcased home styling ideas and interior products.",
-      deliverables: ["2 Reels", "2 Photos"],
       views: "29.8K",
       engagement: "5.1%",
+      image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900",
     },
   ],
 
   technology: [
     {
       brand: "Tech Orbit",
-      category: "Electronics & Gadgets",
       campaign: "Smart Gadgets Review",
-      description: "Created product demonstrations and technology reviews.",
-      deliverables: ["2 Reels", "3 Stories"],
       views: "67.3K",
       engagement: "6.3%",
+      image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=900",
     },
     {
       brand: "Next Device",
-      category: "Technology",
       campaign: "Everyday Tech",
-      description: "Showcased useful gadgets and product features.",
-      deliverables: ["1 Reel", "3 Stories"],
       views: "45.2K",
       engagement: "5.7%",
+      image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=900",
     },
     {
       brand: "Digital Nest",
-      category: "Electronics",
       campaign: "Tech Essentials",
-      description: "Produced short-form technology and product content.",
-      deliverables: ["2 Reels", "2 Photos"],
       views: "38.6K",
       engagement: "5.2%",
+      image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900",
     },
   ],
 };
-
-const defaultCollaborations = demoCollaborations.lifestyle;
 
 function getCategoryKey(category = "") {
   const value = category.toLowerCase();
@@ -228,9 +184,8 @@ function getCategoryKey(category = "") {
 
 function getCreatorCollaborations(creator) {
   const categoryKey = getCategoryKey(creator.category);
-  const demoData = demoCollaborations[categoryKey] || defaultCollaborations;
+  const demoData = demoCollaborations[categoryKey] || demoCollaborations.lifestyle;
 
-  // Different creators get different demo brand combinations.
   const seed = (creator.slug || creator.id || creator.name || "creator")
     .split("")
     .reduce((total, char) => total + char.charCodeAt(0), 0);
@@ -242,69 +197,77 @@ function getCreatorCollaborations(creator) {
 }
 
 function CollaborationCard({ item }) {
+  const initials = (item.brand || "Brand")
+    .split(" ")
+    .map((word) => word[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <div className="rounded-xl bg-[#E6E3D6] p-5 transition-transform duration-300 hover:-translate-y-1">
-      {/* Brand Information */}
-      <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#DAD7CB] text-sm font-bold text-[#34322E]">
-          {item.brand.slice(0, 2).toUpperCase()}
-        </div>
+    <div className="group overflow-hidden rounded-xl border border-[#DAD7CB] bg-[#E6E3D6] transition-all duration-300 hover:-translate-y-1 hover:border-[#BDB9AB]">
 
-        <div className="min-w-0">
+      {/* Campaign Image */}
+      <div className="relative aspect-[16/9] overflow-hidden bg-[#DAD7CB]">
+        {item.image ? (
+          <img
+            src={item.image}
+            alt={`${item.brand} - ${item.campaign}`}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-2xl font-semibold text-[#77746C]">
+            {initials}
+          </div>
+        )}
+      </div>
+
+      <div className="p-4">
+
+        {/* Brand Name */}
+        <div className="flex items-center gap-2">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#DAD7CB] text-xs font-semibold text-[#34322E]">
+            {initials}
+          </div>
+
           <h3 className="truncate text-sm font-semibold text-[#34322E]">
-            {item.brand}
+            {item.brand || "—"}
           </h3>
-          <p className="mt-1 text-xs text-[#77746C]">
-            {item.category}
-          </p>
-        </div>
-      </div>
-
-      {/* Campaign */}
-      <div className="mt-5">
-        <p className="text-[10px] font-medium uppercase tracking-wider text-[#99958B]">
-          Campaign
-        </p>
-        <h4 className="mt-1 text-sm font-semibold text-[#34322E]">
-          {item.campaign}
-        </h4>
-        <p className="mt-2 text-xs leading-5 text-[#77746C]">
-          {item.description}
-        </p>
-      </div>
-
-      {/* Deliverables */}
-      <div className="mt-4">
-        <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-[#99958B]">
-          Content Delivered
-        </p>
-
-        <div className="flex flex-wrap gap-2">
-          {item.deliverables.map((deliverable) => (
-            <span
-              key={deliverable}
-              className="rounded-full border border-[#DAD7CB] px-3 py-1.5 text-[10px] font-medium text-[#555149]"
-            >
-              {deliverable}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Campaign Performance */}
-      <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#DAD7CB] pt-4">
-        <div>
-          <p className="text-[10px] text-[#77746C]">Campaign Views</p>
-          <p className="mt-1 text-base font-semibold text-[#34322E]">
-            {item.views}
-          </p>
         </div>
 
-        <div>
-          <p className="text-[10px] text-[#77746C]">Engagement</p>
-          <p className="mt-1 text-base font-semibold text-[#34322E]">
-            {item.engagement}
+        {/* Campaign Name */}
+        <div className="mt-4">
+          <p className="text-[10px] font-medium uppercase tracking-wider text-[#99958B]">
+            Campaign
           </p>
+
+          <h4 className="mt-1 text-sm font-medium text-[#34322E]">
+            {item.campaign || item.title || "—"}
+          </h4>
+        </div>
+
+        {/* Campaign Performance */}
+        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#DAD7CB] pt-3">
+          <div>
+            <p className="text-[10px] text-[#77746C]">
+              Campaign Views
+            </p>
+
+            <p className="mt-1 text-base font-semibold text-[#34322E]">
+              {item.views || "—"}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-[10px] text-[#77746C]">
+              Engagement
+            </p>
+
+            <p className="mt-1 text-base font-semibold text-[#34322E]">
+              {item.engagement || "—"}
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -322,40 +285,39 @@ export default function CreatorCollaborations({ creator }) {
 
   return (
     <section className="mt-6 rounded-2xl border border-[#DAD7CB] bg-[#ECEAE2] p-5 sm:p-7">
-      {/* Header */}
-      <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+
+      {/* Section Header */}
+      <div className="mb-6 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">
-            Previous Collaborations
+          <h2 className="text-lg font-semibold text-[#34322E]">
+            Past Brands
           </h2>
+
           <p className="mt-1 text-xs text-[#77746C]">
-            Brands this creator has previously worked with.
+            Previous brand collaborations and campaign performance.
           </p>
         </div>
 
-        <span className="w-fit rounded-full bg-[#E6E3D6] px-3 py-1.5 text-xs text-[#77746C]">
-          {collaborations.length} Campaigns
+        <span className="shrink-0 rounded-full bg-[#E6E3D6] px-3 py-1.5 text-xs text-[#77746C]">
+          {collaborations.length} Brands
         </span>
       </div>
 
-      {/* Collaboration Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {collaborations.map((item, index) => (
-          <CollaborationCard
-            key={item.id || index}
-            item={{
-              ...item,
-              brand: item.brand || "Brand Collaboration",
-              category: item.category || "Brand Campaign",
-              campaign: item.campaign || item.title || "Brand Campaign",
-              description: item.description || "Created promotional content for this brand.",
-              deliverables: item.deliverables || ["Instagram Reel", "Stories"],
-              views: item.views || "—",
-              engagement: item.engagement || "—",
-            }}
-          />
-        ))}
-      </div>
+      {/* Brand Cards */}
+      {collaborations.length > 0 ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {collaborations.map((item, index) => (
+            <CollaborationCard
+              key={item.id || index}
+              item={item}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="py-8 text-center text-sm text-[#77746C]">
+          No previous brand collaborations available.
+        </p>
+      )}
 
       {/* Demo Notice */}
       {realCollaborations.length === 0 && (
@@ -363,6 +325,7 @@ export default function CreatorCollaborations({ creator }) {
           Sample collaboration details and performance metrics for demonstration purposes only.
         </p>
       )}
+
     </section>
   );
 }

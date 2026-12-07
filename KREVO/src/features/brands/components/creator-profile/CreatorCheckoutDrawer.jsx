@@ -1,7 +1,7 @@
 
 "use client";
 
-import { X, Trash2, ArrowRight, Instagram } from "lucide-react";
+import { X, ArrowRight } from "lucide-react";
 import { FaInstagram } from "react-icons/fa";
 
 export default function CreatorCheckoutDrawer({
@@ -16,10 +16,14 @@ export default function CreatorCheckoutDrawer({
   }
 
   function formatPrice(price) {
-    return new Intl.NumberFormat("en-IN", {
-      maximumFractionDigits: 0,
-    }).format(price);
+    if (price === null || price === undefined) {
+      return "Not Available";
+    }
+
+    return `₹${Number(price).toLocaleString("en-IN")}`;
   }
+
+  const selectedPrice = selectedService.price;
 
   return (
     <div className="fixed inset-0 z-[70]">
@@ -37,7 +41,6 @@ export default function CreatorCheckoutDrawer({
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#DAD7CB] px-6 py-5">
-
           <div>
             <h2 className="text-lg font-semibold">
               Your Selection
@@ -56,21 +59,17 @@ export default function CreatorCheckoutDrawer({
           >
             <X size={20} />
           </button>
-
         </div>
 
         {/* Drawer Content */}
         <div className="hide-scrollbar flex-1 overflow-y-auto p-6">
-
           <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#99958B]">
             Selected Creator
           </p>
 
           {/* Creator Card */}
           <div className="rounded-xl border border-[#DAD7CB] bg-[#ECEAE2] p-4">
-
             <div className="flex items-center gap-3">
-
               <img
                 src={creator.image}
                 alt={creator.name}
@@ -90,12 +89,10 @@ export default function CreatorCheckoutDrawer({
                   {creator.category}
                 </p>
               </div>
-
             </div>
 
             {/* Selected Service */}
             <div className="mt-5 border-t border-[#DAD7CB] pt-4">
-
               <div className="flex items-center gap-2">
                 <FaInstagram size={16} />
 
@@ -109,26 +106,22 @@ export default function CreatorCheckoutDrawer({
               </p>
 
               <p className="mt-3 text-sm font-semibold">
-                ₹{formatPrice(selectedService.minPrice)} – ₹{formatPrice(selectedService.maxPrice)}
+                {formatPrice(selectedPrice)}
               </p>
 
               <p className="mt-1 text-[11px] text-[#77746C]">
                 {selectedService.unit}
               </p>
-
             </div>
-
           </div>
 
           {/* Order Summary */}
           <div className="mt-8">
-
             <h3 className="text-sm font-semibold">
               Order Summary
             </h3>
 
             <div className="mt-4 space-y-4 rounded-xl border border-[#DAD7CB] bg-[#ECEAE2] p-4">
-
               <div className="flex justify-between gap-3 text-xs">
                 <span className="text-[#77746C]">
                   Creator
@@ -150,46 +143,41 @@ export default function CreatorCheckoutDrawer({
               </div>
 
               <div className="border-t border-[#DAD7CB] pt-4">
-
                 <div className="flex justify-between gap-3 text-xs">
                   <span className="text-[#77746C]">
-                    Estimated Price
+                    Selected Price
                   </span>
 
                   <span className="font-semibold">
-                    ₹{formatPrice(selectedService.minPrice)} – ₹{formatPrice(selectedService.maxPrice)}
+                    {formatPrice(selectedPrice)}
                   </span>
                 </div>
 
                 <p className="mt-3 text-[11px] leading-5 text-[#77746C]">
                   Final pricing will be confirmed according to your campaign requirements and creator agreement.
                 </p>
-
               </div>
-
             </div>
-
           </div>
-
         </div>
 
         {/* Footer */}
         <div className="border-t border-[#DAD7CB] bg-[#F7F6F0] p-6">
-
           <div className="mb-5 flex items-center justify-between">
             <span className="text-xs text-[#77746C]">
               Estimated Total
             </span>
 
             <span className="text-lg font-semibold">
-              ₹{formatPrice(selectedService.minPrice)} – ₹{formatPrice(selectedService.maxPrice)}
+              {formatPrice(selectedPrice)}
             </span>
           </div>
 
           <button
             type="button"
             onClick={onCheckout}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#22201E] px-5 py-4 text-sm font-medium text-white transition-colors hover:bg-[#3A3834]"
+            disabled={selectedPrice === null || selectedPrice === undefined}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#22201E] px-5 py-4 text-sm font-medium text-white transition-colors hover:bg-[#3A3834] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Continue to Checkout
             <ArrowRight size={17} />
@@ -198,11 +186,8 @@ export default function CreatorCheckoutDrawer({
           <p className="mt-3 text-center text-[10px] text-[#99958B]">
             No payment will be charged at this stage.
           </p>
-
         </div>
-
       </aside>
-
     </div>
   );
 }
