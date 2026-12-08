@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -120,8 +119,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       (pathname.startsWith("/dashboard/discover-creators") ||
                         pathname.startsWith("/dashboard/creators/"));
 
-                    const active =
-                      pathname === item.href || isDiscoverCreators;
+                    const active = pathname === item.href || isDiscoverCreators;
 
                     return (
                       <Link
@@ -147,20 +145,24 @@ export default function Sidebar({ isOpen, onClose }) {
         </div>
 
         <div className="border-t border-[#E2DFD5] pt-5">
-          <div className="mb-3 flex items-center gap-3 rounded-lg bg-[#ECEAE2] p-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#22201E] text-xs text-white">
-              B
-            </div>
+          <Link
+            href="/dashboard/business-profile"
+            onClick={onClose}
+            className="flex cursor-pointer items-center gap-3 rounded-xl transition"
+          >
+            <div className="mb-3 flex items-center gap-3 rounded-lg bg-[#ECEAE2] hover:bg-[#E6E3D6] p-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#22201E] text-xs text-white">
+                B
+              </div>
 
-            <div>
-              <p className="text-xs font-medium text-[#22201E]">
-                Brand Studio
-              </p>
-              <p className="text-[11px] text-[#77746C]">
-                Workspace Admin
-              </p>
+              <div>
+                <p className="text-xs font-medium text-[#22201E]">
+                  Brand Studio
+                </p>
+                <p className="text-[11px] text-[#77746C]">Workspace Admin</p>
+              </div>
             </div>
-          </div>
+          </Link>
 
           <Link
             href="/login"

@@ -1,6 +1,6 @@
-
 "use client";
 
+import Link from "next/link";
 import { Bell, Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 
@@ -37,9 +37,7 @@ export default function DashboardHeader({ onMenuClick }) {
             <Menu size={20} />
           </button>
 
-          <h1 className="text-sm font-semibold text-[#22201E]">
-            {pageTitle}
-          </h1>
+          <h1 className="text-sm font-semibold text-[#22201E]">{pageTitle}</h1>
         </div>
 
         <div className="flex items-center gap-4">
@@ -50,15 +48,20 @@ export default function DashboardHeader({ onMenuClick }) {
             <Bell size={17} />
           </button>
 
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#22201E] text-xs text-white">
-              B
-            </div>
+          <Link
+            href="/dashboard/business-profile"
+            className="flex cursor-pointer items-center gap-3 rounded-full transition"
+          >
+            <div className="flex items-center gap-2 hover:bg-[#E6E3D6] p-2.5 rounded-full transition">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#22201E] text-xs text-white">
+                B
+              </div>
 
-            <span className="hidden text-xs font-medium text-[#22201E] sm:block">
-              Brand Studio
-            </span>
-          </div>
+              <span className="hidden text-xs font-medium text-[#22201E] sm:block">
+                Brand Studio
+              </span>
+            </div>
+          </Link>
         </div>
       </div>
     </header>
