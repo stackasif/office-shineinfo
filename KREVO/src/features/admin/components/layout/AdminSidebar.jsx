@@ -4,152 +4,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import {
-  LayoutDashboard,
-  Building2,
-  Users,
-  ShieldCheck,
-  BadgeCheck,
-  Handshake,
-  MessageSquare,
-  FolderKanban,
-  Star,
-  Image,
-  Headset,
-  Megaphone,
-  BarChart3,
-  ClipboardList,
-  Settings,
-  LogOut,
-  X,
-} from "lucide-react";
+import { X, LogOut, Users, Settings } from "lucide-react";
 
-// Admin sidebar navigation
-const navigation = [
-  {
-    label: "OVERVIEW",
-    items: [
-      {
-        name: "Dashboard",
-        href: "/admin",
-        icon: LayoutDashboard,
-      },
-    ],
-  },
-  {
-    label: "USER MANAGEMENT",
-    items: [
-      {
-        name: "Brands",
-        href: "/admin/brands",
-        icon: Building2,
-      },
-      {
-        name: "Creators",
-        href: "/admin/creators",
-        icon: Users,
-      },
-    ],
-  },
-  {
-    label: "VERIFICATION",
-    items: [
-      {
-        name: "Creator Verification",
-        href: "/admin/creator-verification",
-        icon: ShieldCheck,
-        badge: "12",
-      },
-      {
-        name: "Brand Verification",
-        href: "/admin/brand-verification",
-        icon: BadgeCheck,
-        badge: "5",
-      },
-    ],
-  },
-  {
-    label: "MARKETPLACE OPERATIONS",
-    items: [
-      {
-        name: "Campaign Requests",
-        href: "/admin/campaign-requests",
-        icon: FolderKanban,
-        badge: "8",
-      },
-      {
-        name: "Collaborations",
-        href: "/admin/collaborations",
-        icon: Handshake,
-      },
-      {
-        name: "Disputes & Issues",
-        href: "/admin/disputes",
-        icon: MessageSquare,
-        badge: "3",
-      },
-    ],
-  },
-  {
-    label: "CONTENT MANAGEMENT",
-    items: [
-      {
-        name: "Categories & Niches",
-        href: "/admin/categories",
-        icon: FolderKanban,
-      },
-      {
-        name: "Featured Creators",
-        href: "/admin/featured-creators",
-        icon: Star,
-      },
-      {
-        name: "Homepage Content",
-        href: "/admin/homepage-content",
-        icon: Image,
-      },
-    ],
-  },
-  {
-    label: "COMMUNICATION",
-    items: [
-      {
-        name: "Support Tickets",
-        href: "/admin/support-tickets",
-        icon: Headset,
-        badge: "4",
-      },
-      {
-        name: "Announcements",
-        href: "/admin/announcements",
-        icon: Megaphone,
-      },
-    ],
-  },
-  {
-    label: "ANALYTICS & SYSTEM",
-    items: [
-      {
-        name: "Marketplace Analytics",
-        href: "/admin/analytics",
-        icon: BarChart3,
-      },
-      {
-        name: "Audit Logs",
-        href: "/admin/audit-logs",
-        icon: ClipboardList,
-      },
-      {
-        name: "Platform Settings",
-        href: "/admin/settings",
-        icon: Settings,
-      },
-    ],
-  },
-];
+import adminNavigation from "../../data/adminNavigation";
 
 export default function AdminSidebar({ isOpen, onClose }) {
   const pathname = usePathname();
+
+  // Check whether a navigation link is active
+  function isActiveLink(href) {
+    if (href === "/admin") {
+      return pathname === "/admin";
+    }
+
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   return (
     <aside
@@ -188,7 +57,7 @@ export default function AdminSidebar({ isOpen, onClose }) {
 
       {/* Navigation */}
       <nav className="hide-scrollbar flex-1 overflow-y-auto px-3 py-5">
-        {navigation.map((section) => (
+        {adminNavigation.map((section) => (
           <div key={section.label} className="mb-6">
             <p className="mb-2 px-3 text-[9px] font-semibold tracking-[0.15em] text-[#969184]">
               {section.label}
@@ -197,12 +66,7 @@ export default function AdminSidebar({ isOpen, onClose }) {
             <div className="space-y-1">
               {section.items.map((item) => {
                 const Icon = item.icon;
-
-                const isActive =
-                  item.href === "/admin"
-                    ? pathname === "/admin"
-                    : pathname === item.href ||
-                      pathname.startsWith(`${item.href}/`);
+                const isActive = isActiveLink(item.href);
 
                 return (
                   <Link

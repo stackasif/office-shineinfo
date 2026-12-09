@@ -43,8 +43,7 @@ export default function AdminLayout({ children }) {
         <AdminHeader onMenuClick={openSidebar} />
 
         {/* Page Content */}
-        <main className="min-h-[calc(100vh-74px)] w-full px-3 py-5 sm:px-4 lg:px-5 xl:px-6">
-
+<main className="min-h-[calc(100vh-74px)] w-full px-4 py-5 sm:px-6 lg:px-8">
           <div className="w-full">
             {children}
           </div>
