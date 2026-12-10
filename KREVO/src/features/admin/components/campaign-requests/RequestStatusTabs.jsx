@@ -1,9 +1,8 @@
 
 "use client";
 
-import { campaignRequestTabs } from "../../data/campaignRequestsData";
-
 export default function RequestStatusTabs({
+  tabs,
   activeStatus,
   onStatusChange,
 }) {
@@ -13,7 +12,7 @@ export default function RequestStatusTabs({
       role="tablist"
       aria-label="Filter campaign requests by status"
     >
-      {campaignRequestTabs.map((tab) => {
+      {tabs.map((tab) => {
         const isActive = activeStatus === tab.status;
 
         return (
@@ -24,9 +23,10 @@ export default function RequestStatusTabs({
             aria-selected={isActive}
             onClick={() => onStatusChange(tab.status)}
             className={`
-              inline-flex items-center gap-2 rounded-full
-              border px-3.5 py-2 text-[11px]
-              font-medium transition-colors duration-200
+              inline-flex items-center gap-2
+              rounded-full border px-3.5 py-2
+              text-[11px] font-medium
+              transition-colors duration-200
               ${
                 isActive
                   ? "border-[#22201E] bg-[#22201E] text-[#F1EFE6]"
@@ -38,7 +38,8 @@ export default function RequestStatusTabs({
 
             <span
               className={`
-                rounded-full px-1.5 py-0.5 text-[9px] font-semibold
+                rounded-full px-1.5 py-0.5
+                text-[9px] font-semibold
                 ${
                   isActive
                     ? "bg-[#32302E] text-[#F1EFE6]"

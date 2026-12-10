@@ -18,6 +18,15 @@ export default function RequestDetailsPanel({
     );
   }
 
+  // Check current request status
+  const isApproved = request.status === "Approved for Coordination";
+  const isAwaitingResponse =
+    request.status === "Awaiting Creator Response";
+  const isRejected = request.status === "Rejected";
+
+  const buttonStyle =
+    "w-full rounded-lg px-3 py-2.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40";
+
   return (
     <div className="min-w-0 rounded-xl border border-[#D4D0C3] bg-[#F1EFE6] p-4">
 
@@ -99,43 +108,60 @@ export default function RequestDetailsPanel({
 
       {/* Internal Notes */}
       <div className="mb-4">
-        <label className="mb-1.5 block text-xs font-semibold text-[#22201E]">
+        <label
+          htmlFor="internal-notes"
+          className="mb-1.5 block text-xs font-semibold text-[#22201E]"
+        >
           Internal Notes
         </label>
 
         <textarea
+          id="internal-notes"
           value={request.internalNotes || ""}
           onChange={(e) => onNotesChange(e.target.value)}
           placeholder="Write internal notes..."
           rows={3}
           className="w-full resize-y rounded-lg border border-[#D4D0C3] bg-[#E6E3D6] p-3 text-xs leading-5 text-[#22201E] outline-none placeholder:text-[#777368] focus:border-[#777368]"
         />
+
+        <p className="mt-1 text-[10px] text-[#777368]">
+          These notes are for internal admin use only.
+        </p>
       </div>
 
       {/* Action Buttons */}
       <div className="flex flex-col gap-2">
+
         <button
+          type="button"
           onClick={onApprove}
-          className="w-full rounded-lg bg-[#22201E] px-3 py-2.5 text-xs font-semibold text-[#E6E3D6] transition hover:bg-[#3A3834]"
+          disabled={isApproved || isRejected}
+          className={`${buttonStyle} bg-[#22201E] text-[#E6E3D6] hover:bg-[#3A3834]`}
         >
-          Approve for Coordination
+          {isApproved ? "Already Approved" : "Approve for Coordination"}
         </button>
 
         <button
+          type="button"
           onClick={onRequestInfo}
-          className="w-full rounded-lg border border-[#D4D0C3] bg-[#E3E0D5] px-3 py-2.5 text-xs font-semibold text-[#22201E] transition hover:bg-[#DCD9CE]"
+          disabled={isAwaitingResponse || isRejected}
+          className={`${buttonStyle} border border-[#D4D0C3] bg-[#E3E0D5] text-[#22201E] hover:bg-[#DCD9CE]`}
         >
-          Request More Information
+          {isAwaitingResponse
+            ? "Awaiting Creator Response"
+            : "Request More Information"}
         </button>
 
         <button
+          type="button"
           onClick={onReject}
-          className="w-full rounded-lg border border-[#D4D0C3] px-3 py-2.5 text-xs font-semibold text-[#A45E50] transition hover:bg-[#EADBD7]"
+          disabled={isRejected}
+          className={`${buttonStyle} border border-[#D4D0C3] text-[#A45E50] hover:bg-[#EADBD7]`}
         >
-          Reject Request
+          {isRejected ? "Request Rejected" : "Reject Request"}
         </button>
-      </div>
 
+      </div>
     </div>
   );
 }

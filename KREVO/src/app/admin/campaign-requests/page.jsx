@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import {
   campaignRequests,
+  campaignRequestTabs,
 } from "../../../features/admin/data/campaignRequestsData";
 
 import RequestStatusTabs from "../../../features/admin/components/campaign-requests/RequestStatusTabs";
@@ -12,19 +13,38 @@ import RequestFilters from "../../../features/admin/components/campaign-requests
 import RequestsTable from "../../../features/admin/components/campaign-requests/RequestsTable";
 import RequestDetailsPanel from "../../../features/admin/components/campaign-requests/RequestDetailsPanel";
 
+import Toast from "../../../features/admin/components/shared/Toast";
+import ConfirmModal from "../../../features/admin/components/shared/ConfirmModal";
+
 export default function CampaignRequestsPage() {
-  // All campaign requests
   const [requests, setRequests] = useState(campaignRequests);
 
-  // Active tab
   const [activeStatus, setActiveStatus] = useState("All");
-
-  // Search and service filter
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedService, setSelectedService] = useState("All");
-
-  // Selected request
   const [selectedRequestId, setSelectedRequestId] = useState("KR-1024");
+
+  // Toast state
+  const [toast, setToast] = useState({
+    message: "",
+    type: "success",
+  });
+
+  // Confirmation modal state
+  const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+
+  // Calculate status counts dynamically
+  const statusTabsWithCounts = campaignRequestTabs.map((tab) => {
+    const count =
+      tab.status === "All"
+        ? requests.length
+        : requests.filter((request) => request.status === tab.status).length;
+
+    return {
+      ...tab,
+      count,
+    };
+  });
 
   // Find selected request
   const selectedRequest = requests.find(
@@ -53,18 +73,26 @@ export default function CampaignRequestsPage() {
 
   // Update selected request
   function updateSelectedRequest(field, value) {
-    const updatedRequests = requests.map((request) => {
-      if (request.id === selectedRequestId) {
-        return {
-          ...request,
-          [field]: value,
-        };
-      }
+    setRequests((previousRequests) =>
+      previousRequests.map((request) => {
+        if (request.id === selectedRequestId) {
+          return {
+            ...request,
+            [field]: value,
+          };
+        }
 
-      return request;
+        return request;
+      })
+    );
+  }
+
+  // Show toast notification
+  function showToast(message, type = "success") {
+    setToast({
+      message,
+      type,
     });
-
-    setRequests(updatedRequests);
   }
 
   // Approve request
@@ -72,7 +100,8 @@ export default function CampaignRequestsPage() {
     if (!selectedRequest) return;
 
     updateSelectedRequest("status", "Approved for Coordination");
-    alert("Request approved for coordination.");
+
+    showToast("Request approved for coordination.");
   }
 
   // Request more information
@@ -80,21 +109,26 @@ export default function CampaignRequestsPage() {
     if (!selectedRequest) return;
 
     updateSelectedRequest("status", "Awaiting Creator Response");
-    alert("Request moved to Awaiting Creator Response.");
+
+    showToast("Request moved to Awaiting Creator Response.", "info");
   }
 
-  // Reject request
+  // Open reject confirmation modal
   function handleReject() {
     if (!selectedRequest) return;
 
-    const confirmReject = confirm(
-      "Are you sure you want to reject this request?"
-    );
+    setIsRejectModalOpen(true);
+  }
 
-    if (confirmReject) {
-      updateSelectedRequest("status", "Rejected");
-      alert("Request rejected.");
-    }
+  // Confirm request rejection
+  function confirmReject() {
+    if (!selectedRequest) return;
+
+    updateSelectedRequest("status", "Rejected");
+
+    setIsRejectModalOpen(false);
+
+    showToast("Campaign request rejected.", "error");
   }
 
   return (
@@ -124,6 +158,7 @@ export default function CampaignRequestsPage() {
 
       {/* Status Tabs */}
       <RequestStatusTabs
+        tabs={statusTabsWithCounts}
         activeStatus={activeStatus}
         onStatusChange={setActiveStatus}
       />
@@ -162,6 +197,29 @@ export default function CampaignRequestsPage() {
         </div>
 
       </div>
+
+      {/* Toast Notification */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        onClose={() =>
+          setToast({
+            message: "",
+            type: "success",
+          })
+        }
+      />
+
+      {/* Reject Confirmation Modal */}
+      <ConfirmModal
+        isOpen={isRejectModalOpen}
+        title="Reject Campaign Request?"
+        message={`Are you sure you want to reject request ${selectedRequest?.id}? This action will update its status to Rejected.`}
+        confirmText="Yes, Reject Request"
+        cancelText="Cancel"
+        onConfirm={confirmReject}
+        onClose={() => setIsRejectModalOpen(false)}
+      />
 
     </div>
   );

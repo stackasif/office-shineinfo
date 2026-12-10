@@ -6,7 +6,7 @@ export default function RequestsTable({
   selectedRequestId,
   onSelectRequest,
 }) {
-  // Request status ke according badge ka color
+  // Get badge color according to request status
   function getStatusColor(status) {
     if (status === "New") {
       return "bg-[#E3E0D5] text-[#625A3A]";
@@ -33,7 +33,6 @@ export default function RequestsTable({
 
   return (
     <div className="overflow-x-auto rounded-xl border border-[#D4D0C3] bg-[#F1EFE6]">
-
       <table className="w-full min-w-[850px] text-left">
 
         {/* Table Heading */}
@@ -74,11 +73,27 @@ export default function RequestsTable({
               return (
                 <tr
                   key={request.id}
-                  className={`border-b border-[#D4D0C3] transition ${
-                    isSelected
-                      ? "bg-[#E3E0D5]"
-                      : "hover:bg-[#ECEAE2]"
-                  }`}
+                  onClick={() => onSelectRequest(request.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      onSelectRequest(request.id);
+                    }
+                  }}
+                  tabIndex={0}
+                  aria-selected={isSelected}
+                  className={`
+                    cursor-pointer border-b border-[#D4D0C3]
+                    transition-colors duration-200
+                    focus-visible:outline focus-visible:outline-2
+                    focus-visible:outline-offset-[-2px]
+                    focus-visible:outline-[#777368]
+                    ${
+                      isSelected
+                        ? "bg-[#E3E0D5]"
+                        : "hover:bg-[#ECEAE2]"
+                    }
+                  `}
                 >
                   <td className="px-4 py-4 text-sm font-semibold text-[#22201E]">
                     {request.id}
@@ -120,7 +135,11 @@ export default function RequestsTable({
 
                   <td className="px-4 py-4">
                     <button
-                      onClick={() => onSelectRequest(request.id)}
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onSelectRequest(request.id);
+                      }}
                       className="text-[10px] font-semibold text-[#22201E] underline underline-offset-4 hover:text-[#777368]"
                     >
                       View Details
@@ -140,7 +159,6 @@ export default function RequestsTable({
             </tr>
           )}
         </tbody>
-
       </table>
     </div>
   );

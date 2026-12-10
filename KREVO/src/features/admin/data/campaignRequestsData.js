@@ -28,14 +28,18 @@ export const campaignRequests = [
     campaignTitle: "Streetwear Lookbook",
     serviceType: "Lifestyle Photo Set",
     deadline: "Dec 20, 2026",
+    submittedAt: "Dec 07, 2026",
     status: "Under Review",
 
-    brandStatus: "",
-    creatorCategory: "",
-    creatorFollowers: "",
+    brandStatus: "Verified Brand",
+    creatorCategory: "Fashion",
+    creatorFollowers: "65K",
 
-    brief: "",
-    internalNotes: "",
+    brief:
+      "Create a streetwear lookbook featuring the latest winter collection. Include outdoor lifestyle photographs and multiple outfit combinations.",
+
+    internalNotes:
+      "Reviewing campaign requirements and checking creator availability.",
   },
 
   {
@@ -45,14 +49,18 @@ export const campaignRequests = [
     campaignTitle: "Granola Taste Test",
     serviceType: "UGC Product Reel",
     deadline: "Dec 15, 2026",
+    submittedAt: "Dec 06, 2026",
     status: "Approved for Coordination",
 
-    brandStatus: "",
-    creatorCategory: "",
-    creatorFollowers: "",
+    brandStatus: "Verified Brand",
+    creatorCategory: "Food",
+    creatorFollowers: "48K",
 
-    brief: "",
-    internalNotes: "",
+    brief:
+      "Create a product-focused taste test video showing the granola packaging, texture, ingredients, and personal reaction.",
+
+    internalNotes:
+      "Request reviewed and approved. Ready for manual coordination.",
   },
 
   {
@@ -62,14 +70,18 @@ export const campaignRequests = [
     campaignTitle: "Pour-Over Morning Ritual",
     serviceType: "Unboxing & Review",
     deadline: "Dec 22, 2026",
+    submittedAt: "Dec 05, 2026",
     status: "Awaiting Creator Response",
 
-    brandStatus: "",
-    creatorCategory: "",
-    creatorFollowers: "",
+    brandStatus: "Verified Brand",
+    creatorCategory: "Lifestyle",
+    creatorFollowers: "78K",
 
-    brief: "",
-    internalNotes: "",
+    brief:
+      "Create an unboxing and review video showcasing the coffee packaging, aroma, brewing process, and final tasting experience.",
+
+    internalNotes:
+      "Creator has been contacted. Waiting for availability confirmation.",
   },
 
   {
@@ -79,14 +91,18 @@ export const campaignRequests = [
     campaignTitle: "ANC Earbuds Benchmark",
     serviceType: "Unboxing & Review",
     deadline: "Dec 12, 2026",
+    submittedAt: "Dec 04, 2026",
     status: "Rejected",
 
-    brandStatus: "",
-    creatorCategory: "",
-    creatorFollowers: "",
+    brandStatus: "Verified Brand",
+    creatorCategory: "Technology",
+    creatorFollowers: "110K",
 
-    brief: "",
-    internalNotes: "",
+    brief:
+      "Create an unboxing and review video demonstrating the earbuds, active noise cancellation, sound quality, and overall user experience.",
+
+    internalNotes:
+      "Request rejected after reviewing the campaign requirements and delivery timeline.",
   },
 ];
 
@@ -94,27 +110,22 @@ export const campaignRequestTabs = [
   {
     label: "All Requests",
     status: "All",
-    count: 24,
   },
   {
     label: "New",
     status: "New",
-    count: 6,
   },
   {
     label: "Under Review",
     status: "Under Review",
-    count: 8,
   },
   {
     label: "Awaiting Creator Response",
     status: "Awaiting Creator Response",
-    count: 5,
   },
   {
     label: "Approved for Coordination",
     status: "Approved for Coordination",
-    count: 5,
   },
 ];
 
