@@ -10,7 +10,7 @@ import {
   creatorCategories,
   creatorPlatforms,
   creatorLocations,
-} from "../../data/creatorsData";
+} from "../../../creators/data/creatorsData";
 
 function FilterSelect({ value, onChange, options, label }) {
   return (

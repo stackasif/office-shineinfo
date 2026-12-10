@@ -1,6 +1,6 @@
 
 import { notFound } from "next/navigation";
-import { creators } from "../../../../features/brands/data/creatorsData";
+import { creators } from "../../../../features/creators/data/creatorsData";
 import CreatorProfile from "../../../../features/brands/components/creator-profile/CreatorProfile";
 
 export default async function CreatorProfilePage({ params }) {

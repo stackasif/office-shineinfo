@@ -5,7 +5,7 @@ import { useState } from "react";
 import { X, ChevronDown } from "lucide-react";
 import { FaInstagram } from "react-icons/fa";
 
-import { creatorServices } from "../../data/creatorServices";
+import { creatorServices } from "../../../creators/data/creatorServices";
 
 export default function CreatorSelectModal({
   creator,

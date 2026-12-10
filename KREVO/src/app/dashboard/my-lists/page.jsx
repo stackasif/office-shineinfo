@@ -7,8 +7,7 @@ import { Bookmark, Trash2, Users } from "lucide-react";
 
 import Sidebar from "../../../features/brands/components/dashboard/Sidebar";
 import DashboardHeader from "../../../features/brands/components/dashboard/DashboardHeader";
-import { creators } from "../../../features/brands/data/creatorsData";
-
+import { creators } from "../../../features/creators/data/creatorsData";
 export default function MyListsPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [savedCreators, setSavedCreators] = useState([]);

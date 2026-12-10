@@ -1,7 +1,6 @@
 
 import Link from "next/link";
-import { creators } from "../../data/creatorsData";
-
+import { creators } from "../../../creators/data/creatorsData";
 function getCategoryKey(category = "") {
   const value = category.toLowerCase();
 

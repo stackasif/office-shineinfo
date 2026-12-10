@@ -5,7 +5,7 @@ import Sidebar from "./Sidebar";
 import DashboardHeader from "./DashboardHeader";
 import CreatorCard from "./CreatorCard";
 import CategoryCard from "./CategoryCard";
-import { creators as allCreators } from "../../data/creatorsData";
+import { creators as allCreators } from "../../../creators/data/creatorsData";
 import { categories } from "../../data/dashboardData";
 
 export default function DashboardHome() {

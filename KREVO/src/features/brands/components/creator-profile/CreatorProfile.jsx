@@ -23,7 +23,7 @@ import {
 
 import { FaInstagram } from "react-icons/fa6";
 
-import creatorDemographics from "@/features/brands/data/creatorDemographics";
+import creatorDemographics from "../../../creators/data/creatorDemographics";
 
 import CreatorCheckoutDrawer from "./CreatorCheckoutDrawer";
 import CreatorPortfolio from "./CreatorPortfolio";
