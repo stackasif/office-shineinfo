@@ -13,7 +13,9 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import creatorDemographics from "@/features/creators/data/creatorDemographics";
+
+import creatorDemographics from "../../data/creatorDemographics";
+
 
 // Premium chart colors
 const chartColors = {

@@ -2,26 +2,17 @@
 import { creators } from "../../creators/data/creatorsData";
 import { adminCreatorsData } from "../data/creators/adminCreatorsData";
 
-// Get all creators with their admin-specific information
+// Get all creators with admin information
 export const getAdminCreators = () => {
   return creators.map((creator) => {
-    const adminData = adminCreatorsData[creator.id] || {};
-
     return {
       ...creator,
-      admin: {
-        accountStatus: adminData.accountStatus ?? null,
-        verificationStatus: adminData.verificationStatus ?? null,
-        profileSource: adminData.profileSource ?? null,
-        kycStatus: adminData.kycStatus ?? null,
-        instagramStatus: adminData.instagramStatus ?? null,
-        joinedAt: adminData.joinedAt ?? null,
-      },
+      admin: adminCreatorsData[creator.id] || {},
     };
   });
 };
 
-// Get a single creator by ID
+// Get one creator by ID
 export const getAdminCreatorById = (creatorId) => {
   const creator = creators.find((item) => item.id === creatorId);
 
@@ -29,17 +20,16 @@ export const getAdminCreatorById = (creatorId) => {
     return null;
   }
 
-  const adminData = adminCreatorsData[creator.id] || {};
-
   return {
     ...creator,
-    admin: {
-      accountStatus: adminData.accountStatus ?? null,
-      verificationStatus: adminData.verificationStatus ?? null,
-      profileSource: adminData.profileSource ?? null,
-      kycStatus: adminData.kycStatus ?? null,
-      instagramStatus: adminData.instagramStatus ?? null,
-      joinedAt: adminData.joinedAt ?? null,
-    },
+    admin: adminCreatorsData[creator.id] || {},
+  };
+};
+
+// Update creator's admin information
+export const updateAdminCreator = (creatorId, updatedData) => {
+  adminCreatorsData[creatorId] = {
+    ...adminCreatorsData[creatorId],
+    ...updatedData,
   };
 };
