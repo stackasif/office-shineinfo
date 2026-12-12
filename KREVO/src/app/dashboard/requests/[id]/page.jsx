@@ -29,10 +29,12 @@ export default function RequestDetailsPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const savedRequest = getRequestById(params.id);
+    Promise.resolve().then(() => {
+      const savedRequest = getRequestById(params.id);
 
-    setRequest(savedRequest);
-    setIsLoading(false);
+      setRequest(savedRequest);
+      setIsLoading(false);
+    });
   }, [params.id]);
 
   function formatDate(date) {

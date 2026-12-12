@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
+import NotificationBell from "@/components/shared/NotificationBell";
+import { useAuth } from "@/features/auth/AuthContext";
 
 const pageTitles = {
   "/dashboard": "Home",
@@ -17,6 +19,7 @@ const pageTitles = {
 
 export default function DashboardHeader({ onMenuClick }) {
   const pathname = usePathname();
+  const { displayName, avatarInitial, avatarUrl } = useAuth();
 
   let pageTitle = pageTitles[pathname] || "Dashboard";
 
@@ -41,24 +44,28 @@ export default function DashboardHeader({ onMenuClick }) {
         </div>
 
         <div className="flex items-center gap-4">
-          <button
-            aria-label="Notifications"
-            className="rounded-lg bg-[#ECEAE2] p-2 text-[#77746C]"
-          >
-            <Bell size={17} />
-          </button>
+          <NotificationBell variant="light" />
 
           <Link
             href="/dashboard/business-profile"
             className="flex cursor-pointer items-center gap-3 rounded-full transition"
           >
             <div className="flex items-center gap-2 hover:bg-[#E6E3D6] p-2.5 rounded-full transition">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#22201E] text-xs text-white">
-                B
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#22201E] text-xs font-medium text-white">
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={avatarUrl}
+                    alt={displayName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  avatarInitial
+                )}
               </div>
 
               <span className="hidden text-xs font-medium text-[#22201E] sm:block">
-                Brand Studio
+                {displayName}
               </span>
             </div>
           </Link>

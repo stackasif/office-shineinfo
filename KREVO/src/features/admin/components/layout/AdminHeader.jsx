@@ -4,12 +4,13 @@
 import { usePathname } from "next/navigation";
 
 import {
-  Bell,
   Menu,
   ChevronRight,
   Search,
   UserCircle,
 } from "lucide-react";
+import Link from "next/link";
+import NotificationBell from "@/components/shared/NotificationBell";
 
 import adminPageDetails from "../../data/adminPageDetails";
 
@@ -62,20 +63,16 @@ export default function AdminHeader({ onMenuClick }) {
         </button>
 
         {/* Notification Button */}
-        <button
-          className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[#777368] transition hover:bg-[#DCD9CE] hover:text-[#22201E]"
-          aria-label="Notifications"
-        >
-          <Bell size={19} />
-
-          <span className="absolute right-[7px] top-[6px] h-2 w-2 rounded-full border-2 border-[#E6E3D6] bg-[#A45E50]" />
-        </button>
+        <NotificationBell variant="admin" />
 
         {/* Divider */}
         <div className="hidden h-8 w-px bg-[#D4D0C3] sm:block" />
 
         {/* Admin Profile */}
-        <button className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 transition hover:bg-[#DCD9CE] sm:px-2">
+        <Link
+          href="/admin/profile"
+          className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 transition hover:bg-[#DCD9CE] sm:px-2"
+        >
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#DCD9CE] text-[#22201E]">
             <UserCircle size={21} />
           </div>
@@ -89,7 +86,7 @@ export default function AdminHeader({ onMenuClick }) {
               Admin User
             </p>
           </div>
-        </button>
+        </Link>
       </div>
     </header>
   );

@@ -18,6 +18,7 @@ import {
   getAdminCreatorById,
   updateAdminCreator,
 } from "@/features/admin/services/creatorService";
+import { useAuth } from "@/features/auth/AuthContext";
 
 const getStatusColor = (value) => {
   if (["Active", "Verified", "Connected"].includes(value)) {
@@ -38,6 +39,7 @@ const getStatusColor = (value) => {
 export default function ManageCreatorPage() {
   const params = useParams();
   const router = useRouter();
+  const { firebaseUser, getIdToken } = useAuth();
 
   const creator = getAdminCreatorById(params.id);
 
@@ -113,7 +115,7 @@ export default function ManageCreatorPage() {
     },
   ];
 
-  const handleSave = (event) => {
+  const handleSave = async (event) => {
     event.preventDefault();
 
     updateAdminCreator(creator.id, {
@@ -123,6 +125,27 @@ export default function ManageCreatorPage() {
       instagramStatus,
       adminNotes,
     });
+
+    if (firebaseUser) {
+      try {
+        const token = await getIdToken();
+        await fetch(`/api/admin/creators/${creator.id}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            accountStatus,
+            verificationStatus,
+            kycStatus,
+            adminNotes,
+          }),
+        });
+      } catch (err) {
+        console.error("Failed to sync creator update to API:", err);
+      }
+    }
 
     setMessage("Creator information saved successfully.");
   };

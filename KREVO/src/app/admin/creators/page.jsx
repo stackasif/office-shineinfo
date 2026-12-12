@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
 import { getAdminCreators } from "../../../features/admin/services/creatorService";
@@ -20,11 +20,6 @@ export default function AdminCreatorsPage() {
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
-
-  // Reset pagination when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, category, status]);
 
   const categories = [
     ...new Set(creators.map((creator) => creator.category)),
@@ -47,10 +42,10 @@ export default function AdminCreatorsPage() {
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
-  // Calculate pagination
+  // Calculate pagination safely without needing an effect to reset page
   const totalPages = Math.ceil(filteredCreators.length / itemsPerPage);
-
-  const startIndex = (currentPage - 1) * itemsPerPage;
+  const safePage = totalPages > 0 ? Math.min(currentPage, totalPages) : 1;
+  const startIndex = (safePage - 1) * itemsPerPage;
 
   const paginatedCreators = filteredCreators.slice(
     startIndex,
@@ -127,8 +122,8 @@ export default function AdminCreatorsPage() {
 
             <button
               type="button"
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage(currentPage - 1)}
+              disabled={safePage === 1}
+              onClick={() => setCurrentPage(safePage - 1)}
               className="flex items-center gap-1 rounded-lg border border-[#D4D0C3] px-3 py-2 text-xs text-[#22201E] transition hover:bg-[#E3E0D5] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <FiChevronLeft size={16} />
@@ -136,13 +131,13 @@ export default function AdminCreatorsPage() {
             </button>
 
             <span className="px-2 text-xs text-[#777368]">
-              Page {currentPage} of {Math.max(totalPages, 1)}
+              Page {safePage} of {Math.max(totalPages, 1)}
             </span>
 
             <button
               type="button"
-              disabled={currentPage >= totalPages}
-              onClick={() => setCurrentPage(currentPage + 1)}
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage(safePage + 1)}
               className="flex items-center gap-1 rounded-lg border border-[#D4D0C3] px-3 py-2 text-xs text-[#22201E] transition hover:bg-[#E3E0D5] disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next

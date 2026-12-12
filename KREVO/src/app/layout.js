@@ -1,6 +1,7 @@
 
 import { Poppins } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "@/features/auth/AuthContext";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -17,7 +18,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body className={`${poppins.className} antialiased`}>
-        {children}
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

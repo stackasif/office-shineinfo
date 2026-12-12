@@ -15,9 +15,11 @@ import CreatorToast from "./CreatorToast";
 
 import Sidebar from "../dashboard/Sidebar";
 import DashboardHeader from "../dashboard/DashboardHeader";
+import { useAuth } from "@/features/auth/AuthContext";
 
 export default function CreatorProfile({ creator }) {
   const router = useRouter();
+  const { firebaseUser, getIdToken } = useAuth();
 
   const [isCheckoutDrawerOpen, setIsCheckoutDrawerOpen] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
@@ -52,22 +54,25 @@ export default function CreatorProfile({ creator }) {
 
   // Check whether creator is already saved
   useEffect(() => {
-    const savedCreators = JSON.parse(
-      localStorage.getItem("krevo-saved-creators") || "[]"
-    );
+    Promise.resolve().then(() => {
+      const savedCreators = JSON.parse(
+        localStorage.getItem("krevo-saved-creators") || "[]"
+      );
 
-    setIsSaved(savedCreators.includes(creator.slug));
+      setIsSaved(savedCreators.includes(creator.slug));
+    });
   }, [creator.slug]);
 
   // Save or unsave creator
-  function toggleSaveCreator() {
+  async function toggleSaveCreator() {
     const savedCreators = JSON.parse(
       localStorage.getItem("krevo-saved-creators") || "[]"
     );
 
+    const currentlySaved = savedCreators.includes(creator.slug);
     let updatedCreators;
 
-    if (savedCreators.includes(creator.slug)) {
+    if (currentlySaved) {
       updatedCreators = savedCreators.filter(
         (slug) => slug !== creator.slug
       );
@@ -81,6 +86,29 @@ export default function CreatorProfile({ creator }) {
     );
 
     setIsSaved(updatedCreators.includes(creator.slug));
+
+    if (firebaseUser) {
+      try {
+        const token = await getIdToken();
+        if (currentlySaved) {
+          await fetch(`/api/saved-creators?slug=${creator.slug}`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+        } else {
+          await fetch("/api/saved-creators", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ creatorSlug: creator.slug }),
+          });
+        }
+      } catch (err) {
+        console.error("Failed to sync saved creator:", err);
+      }
+    }
   }
 
   // Sidebar controls

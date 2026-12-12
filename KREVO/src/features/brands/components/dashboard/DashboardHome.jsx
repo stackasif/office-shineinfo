@@ -7,9 +7,11 @@ import CreatorCard from "./CreatorCard";
 import CategoryCard from "./CategoryCard";
 import { creators as allCreators } from "../../../creators/data/creatorsData";
 import { categories } from "../../data/dashboardData";
+import { useAuth } from "@/features/auth/AuthContext";
 
 export default function DashboardHome() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const { displayName } = useAuth();
 
   function openSidebar() { setIsSidebarOpen(true); }
   function closeSidebar() { setIsSidebarOpen(false); }
@@ -23,7 +25,7 @@ export default function DashboardHome() {
           <section className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-[#77746C]">01 / Brand Workspace</p>
-              <h1 className="text-[26px] font-semibold tracking-tight sm:text-[34px]">Welcome back, Aura Studio</h1>
+              <h1 className="text-[26px] font-semibold tracking-tight sm:text-[34px]">Welcome back, {displayName}</h1>
               <p className="mt-2 text-xs leading-5 text-[#77746C] sm:text-sm">Discover talented creators and find the right voices to bring your brand to life.</p>
             </div>
             <Link href="/dashboard/discover-creators" className="inline-flex w-fit items-center gap-3 rounded-lg bg-[#22201E] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#3A3834]">Explore Creators <span>→</span></Link>

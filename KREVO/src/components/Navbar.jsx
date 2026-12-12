@@ -286,7 +286,7 @@ function Navbar() {
                 items={creatorsItems}
                 footer={{
                   label: "Already a creator? Log in →",
-                  href: "#login",
+                  href: "/login",
                 }}
               />
 
@@ -298,14 +298,14 @@ function Navbar() {
             {/* Desktop action buttons */}
             <div className="hidden md:flex items-center gap-4 lg:gap-5">
               <Link
-                href="#login"
+                href="/login"
                 className="text-[14px] font-medium text-[#22201E]/85 hover:text-[#22201E] transition-colors duration-200 px-2 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22201E] rounded-md"
               >
                 Log in
               </Link>
 
               <Link
-                href="/find-your-creator"
+                href="/register"
                 className="bg-[#22201E] hover:bg-[#34312e] text-white text-[14px] font-medium px-5 py-2.5 rounded-full transition-all duration-200 shadow-sm hover:shadow hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#22201E]"
               >
                 Get Started
@@ -370,7 +370,7 @@ function Navbar() {
                 items={creatorsItems}
                 footer={{
                   label: "Already a creator? Log in →",
-                  href: "#login",
+                  href: "/login",
                 }}
                 open={openSection === "creators"}
                 onToggle={() => toggleSection("creators")}
@@ -390,7 +390,7 @@ function Navbar() {
               {/* Mobile action buttons */}
               <div className="flex flex-col gap-3 pt-1">
                 <Link
-                  href="#login"
+                  href="/login"
                   onClick={closeMenu}
                   className="w-full text-center text-[15px] font-medium text-[#22201E] py-2.5 rounded-xl hover:bg-black/[0.03] transition-colors"
                 >
@@ -398,11 +398,11 @@ function Navbar() {
                 </Link>
 
                 <Link
-                  href="#start-campaign"
+                  href="/register"
                   onClick={closeMenu}
                   className="w-full text-center bg-[#22201E] hover:bg-[#34312e] text-white text-[15px] font-medium py-3 rounded-full shadow-sm transition-all duration-200"
                 >
-                  Book a demo
+                  Get Started
                 </Link>
               </div>
             </div>

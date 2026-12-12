@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/features/auth/AuthContext";
 
 import {
   campaignRequests,
@@ -17,12 +18,49 @@ import Toast from "../../../features/admin/components/shared/Toast";
 import ConfirmModal from "../../../features/admin/components/shared/ConfirmModal";
 
 export default function CampaignRequestsPage() {
+  const { firebaseUser, getIdToken } = useAuth();
   const [requests, setRequests] = useState(campaignRequests);
 
   const [activeStatus, setActiveStatus] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedService, setSelectedService] = useState("All");
   const [selectedRequestId, setSelectedRequestId] = useState("KR-1024");
+
+  useEffect(() => {
+    async function loadFromApi() {
+      if (!firebaseUser) return;
+      try {
+        const token = await getIdToken();
+        const res = await fetch("/api/requests", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const result = await res.json();
+          if (result.success && Array.isArray(result.data) && result.data.length > 0) {
+            const mapped = result.data.map((r) => ({
+              id: r.requestCode || r._id,
+              _id: r._id,
+              brand: r.brandName || "Brand",
+              creator: r.creatorName || "Creator",
+              serviceType: r.selectedService?.name || "UGC Video",
+              campaignTitle: r.campaignTitle,
+              budget: `₹${Number(r.budget || 0).toLocaleString("en-IN")}`,
+              status: r.status,
+              date: new Date(r.createdAt).toLocaleDateString("en-IN"),
+              brief: r.campaignBrief,
+              adminNotes: r.adminNotes || "",
+            }));
+            setRequests(mapped);
+            setSelectedRequestId(mapped[0].id);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load requests from API:", err);
+      }
+    }
+    loadFromApi();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firebaseUser]);
 
   // Toast state
   const [toast, setToast] = useState({
@@ -72,7 +110,7 @@ export default function CampaignRequestsPage() {
   });
 
   // Update selected request
-  function updateSelectedRequest(field, value) {
+  async function updateSelectedRequest(field, value) {
     setRequests((previousRequests) =>
       previousRequests.map((request) => {
         if (request.id === selectedRequestId) {
@@ -85,6 +123,22 @@ export default function CampaignRequestsPage() {
         return request;
       })
     );
+
+    if (firebaseUser && selectedRequest?._id) {
+      try {
+        const token = await getIdToken();
+        await fetch(`/api/requests/${selectedRequest._id}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ [field]: value }),
+        });
+      } catch (err) {
+        console.error("Failed to sync request update:", err);
+      }
+    }
   }
 
   // Show toast notification

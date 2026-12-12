@@ -16,7 +16,8 @@ import {
 import Sidebar from "../../../features/brands/components/dashboard/Sidebar";
 import DashboardHeader from "../../../features/brands/components/dashboard/DashboardHeader";
 
-import { getRequests } from "@/services/requests/requestService";
+import { getRequestsAsync } from "@/services/requests/requestService";
+import { useAuth } from "@/features/auth/AuthContext";
 
 const filters = [
   "All Requests",
@@ -27,15 +28,26 @@ const filters = [
 ];
 
 export default function RequestsPage() {
+  const { firebaseUser, getIdToken } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState("All Requests");
   const [search, setSearch] = useState("");
   const [requests, setRequests] = useState([]);
 
-  // Load requests from localStorage
+  // Load requests from MongoDB API (when signed in) or localStorage
   useEffect(() => {
-    setRequests(getRequests());
-  }, []);
+    let active = true;
+    async function load() {
+      const token = firebaseUser ? await getIdToken() : null;
+      const list = await getRequestsAsync(token);
+      if (active) setRequests(list);
+    }
+    load();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firebaseUser]);
 
   // Filter requests
   const filteredRequests = requests.filter((request) => {

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@/features/auth/AuthContext";
 import {
   Home,
   Compass,
@@ -60,6 +61,14 @@ const groups = [
 
 export default function Sidebar({ isOpen, onClose }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { logout, displayName, displaySubtitle, avatarInitial, avatarUrl } = useAuth();
+
+  async function handleLogout() {
+    await logout();
+    onClose();
+    router.push("/login");
+  }
 
   return (
     <>
@@ -151,26 +160,36 @@ export default function Sidebar({ isOpen, onClose }) {
             className="flex cursor-pointer items-center gap-3 rounded-xl transition"
           >
             <div className="mb-3 flex items-center gap-3 rounded-lg bg-[#ECEAE2] hover:bg-[#E6E3D6] p-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#22201E] text-xs text-white">
-                B
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#22201E] text-xs font-medium text-white">
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={avatarUrl}
+                    alt={displayName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  avatarInitial
+                )}
               </div>
 
-              <div>
-                <p className="text-xs font-medium text-[#22201E]">
-                  Brand Studio
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium text-[#22201E]">
+                  {displayName}
                 </p>
-                <p className="text-[11px] text-[#77746C]">Workspace Admin</p>
+                <p className="truncate text-[11px] text-[#77746C]">{displaySubtitle}</p>
               </div>
             </div>
           </Link>
 
-          <Link
-            href="/login"
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[11px] text-[#77746C] hover:bg-[#ECEAE2]"
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[11px] text-[#77746C] hover:bg-[#ECEAE2]"
           >
             <LogOut size={19} />
             Logout
-          </Link>
+          </button>
         </div>
       </aside>
     </>

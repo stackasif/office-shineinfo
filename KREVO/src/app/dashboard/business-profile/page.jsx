@@ -22,6 +22,7 @@ import { FaInstagram } from "react-icons/fa";
 
 import Sidebar from "../../../features/brands/components/dashboard/Sidebar";
 import DashboardHeader from "../../../features/brands/components/dashboard/DashboardHeader";
+import { useAuth } from "@/features/auth/AuthContext";
 
 const STORAGE_KEY = "krevo-business-profile";
 
@@ -97,6 +98,7 @@ function DetailItem({ icon: Icon, label, value }) {
 }
 
 export default function BusinessProfilePage() {
+  const { firebaseUser, getIdToken, refreshProfile } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [profile, setProfile] = useState(initialProfile);
   const [isEditing, setIsEditing] = useState(false);
@@ -104,28 +106,58 @@ export default function BusinessProfilePage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-
-    if (saved) {
-      try {
-        const parsed = {
-          ...initialProfile,
-          ...JSON.parse(saved),
-        };
-
-        // Support older profile data.
-        if (!parsed.personName && parsed.contactPerson) {
-          parsed.personName = parsed.contactPerson;
+    async function loadProfile() {
+      if (firebaseUser) {
+        try {
+          const token = await getIdToken();
+          const res = await fetch("/api/brands/profile", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.ok) {
+            const result = await res.json();
+            if (result.success && result.data) {
+              setProfile((prev) => ({
+                ...prev,
+                businessName: result.data.businessName || result.data.brandName || "",
+                businessCategory: result.data.category || "",
+                personName: result.data.contactPerson || "",
+                description: result.data.description || "",
+                website: result.data.website || "",
+                instagram: result.data.instagram || "",
+                location: result.data.location || "",
+                email: result.data.email || "",
+                phone: result.data.phone || "",
+                companySize: result.data.companySize || "",
+                profileImage: result.data.logoUrl || "",
+              }));
+              return;
+            }
+          }
+        } catch (err) {
+          console.error("API brand profile load failed:", err);
         }
+      }
 
-        // Load persisted browser state after hydration.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setProfile(parsed);
-      } catch {
-        console.error("Unable to load business profile.");
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = {
+            ...initialProfile,
+            ...JSON.parse(saved),
+          };
+          if (!parsed.personName && parsed.contactPerson) {
+            parsed.personName = parsed.contactPerson;
+          }
+          setProfile(parsed);
+        } catch {
+          console.error("Unable to load profile.");
+        }
       }
     }
-  }, []);
+
+    loadProfile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firebaseUser]);
 
   const completion = getCompletion(profile);
 
@@ -169,7 +201,7 @@ export default function BusinessProfilePage() {
     e.target.value = "";
   }
 
-  function handleSave(e) {
+  async function handleSave(e) {
     e.preventDefault();
 
     if (!profile.businessName.trim()) {
@@ -210,6 +242,18 @@ export default function BusinessProfilePage() {
 
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      if (firebaseUser) {
+        const token = await getIdToken();
+        await fetch("/api/brands/profile", {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(profile),
+        });
+        await refreshProfile();
+      }
       setIsEditing(false);
       setError("");
       setMessage("Business profile updated successfully.");

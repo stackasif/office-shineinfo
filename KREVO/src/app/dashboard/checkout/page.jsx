@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 
 import CampaignDetailsForm from "@/features/brands/components/checkout/CampaignDetailsForm";
 import ReviewRequest from "@/features/brands/components/checkout/ReviewRequest";
-import { createRequest } from "@/services/requests/requestService";
+import { createRequestAsync } from "@/services/requests/requestService";
 import RequestSuccess from "@/features/brands/components/checkout/RequestSuccess";
+import { useAuth } from "@/features/auth/AuthContext";
 
 import Link from "next/link";
 import {
@@ -18,6 +19,7 @@ import {
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const { firebaseUser, getIdToken } = useAuth();
 
   const [currentStep, setCurrentStep] = useState("details");
   const [campaignDetails, setCampaignDetails] = useState(null);
@@ -30,27 +32,29 @@ export default function CheckoutPage() {
 
 
 useEffect(() => {
-  const savedData = sessionStorage.getItem("krevo-checkout");
+  Promise.resolve().then(() => {
+    const savedData = sessionStorage.getItem("krevo-checkout");
 
-  if (savedData) {
-    try {
-      const parsedData = JSON.parse(savedData);
+    if (savedData) {
+      try {
+        const parsedData = JSON.parse(savedData);
 
-      setCheckoutData(parsedData);
+        setCheckoutData(parsedData);
 
-      const savedCampaignDetails = sessionStorage.getItem(
-        "krevo-campaign-details"
-      );
+        const savedCampaignDetails = sessionStorage.getItem(
+          "krevo-campaign-details"
+        );
 
-      if (savedCampaignDetails) {
-        setCampaignDetails(JSON.parse(savedCampaignDetails));
+        if (savedCampaignDetails) {
+          setCampaignDetails(JSON.parse(savedCampaignDetails));
+        }
+      } catch (error) {
+        console.error("Unable to load checkout data:", error);
       }
-    } catch (error) {
-      console.error("Unable to load checkout data:", error);
     }
-  }
 
-  setIsLoading(false);
+    setIsLoading(false);
+  });
 }, []);
 
 
@@ -92,23 +96,25 @@ useEffect(() => {
 
   const { creator, selectedService } = checkoutData;
 
-  function handleSubmitRequest() {
-  const newRequest = createRequest({
-    creator,
-    selectedService,
-    campaignDetails,
-  });
+  async function handleSubmitRequest() {
+    const token = firebaseUser ? await getIdToken() : null;
+    const newRequest = await createRequestAsync({
+      creator,
+      selectedService,
+      campaignDetails,
+      token,
+    });
 
-  if (!newRequest) {
-    alert("Unable to submit your request. Please try again.");
-    return;
+    if (!newRequest) {
+      alert("Unable to submit your request. Please try again.");
+      return;
+    }
+
+    setSubmittedRequest(newRequest);
+
+    sessionStorage.removeItem("krevo-checkout");
+    sessionStorage.removeItem("krevo-campaign-details");
   }
-
-  setSubmittedRequest(newRequest);
-
-  sessionStorage.removeItem("krevo-checkout");
-  sessionStorage.removeItem("krevo-campaign-details");
-}
 
 if (submittedRequest) {
   return <RequestSuccess request={submittedRequest} />;

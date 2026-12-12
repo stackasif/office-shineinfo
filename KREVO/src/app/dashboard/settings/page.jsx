@@ -28,18 +28,20 @@ export default function SettingsPage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    Promise.resolve().then(() => {
+      const saved = localStorage.getItem(STORAGE_KEY);
 
-    if (saved) {
-      try {
-        setSettings({
-          ...defaultSettings,
-          ...JSON.parse(saved),
-        });
-      } catch {
-        console.error("Unable to load settings.");
+      if (saved) {
+        try {
+          setSettings({
+            ...defaultSettings,
+            ...JSON.parse(saved),
+          });
+        } catch {
+          console.error("Unable to load settings.");
+        }
       }
-    }
+    });
   }, []);
 
   function updateSetting(name, value) {

@@ -32,7 +32,7 @@ export default function AdminDashboardPage() {
           </h2>
 
           <p className="mt-1 text-[12px] text-[#777368]">
-            Here's what's happening across your marketplace.
+            Here&apos;s what&apos;s happening across your marketplace.
           </p>
         </div>
 

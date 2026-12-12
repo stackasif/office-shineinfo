@@ -5,6 +5,8 @@ import { useState } from "react";
 
 import AdminSidebar from "../../features/admin/components/layout/AdminSidebar";
 import AdminHeader from "../../features/admin/components/layout/AdminHeader";
+import RoleGuard from "@/features/auth/RoleGuard";
+import { ROLES } from "@/constants";
 
 export default function AdminLayout({ children }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -20,7 +22,8 @@ export default function AdminLayout({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#E6E3D6] text-[#22201E]">
+    <RoleGuard allowedRoles={[ROLES.ADMIN]}>
+      <div className="min-h-screen bg-[#E6E3D6] text-[#22201E]">
 
       {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
@@ -52,5 +55,6 @@ export default function AdminLayout({ children }) {
 
       </div>
     </div>
+    </RoleGuard>
   );
 }

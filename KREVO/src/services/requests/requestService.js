@@ -83,3 +83,81 @@ export function getRequestById(requestId) {
 
   return requests.find((request) => request.id === requestId) || null;
 }
+
+// Fetch requests from MongoDB API when authenticated, fallback to localStorage
+export async function getRequestsAsync(token) {
+  if (!token) {
+    return getRequests();
+  }
+
+  try {
+    const res = await fetch("/api/requests", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) {
+      const result = await res.json();
+      if (result.success && Array.isArray(result.data)) {
+        return result.data.map((req) => ({
+          ...req,
+          id: req.requestCode || req._id,
+          creator: {
+            slug: req.creatorSlug,
+            name: req.creatorName,
+          },
+          campaignDetails: {
+            campaignTitle: req.campaignTitle,
+            campaignBrief: req.campaignBrief,
+            deliverables: req.deliverables,
+            deadline: req.requestedDeadline,
+          },
+        }));
+      }
+    }
+  } catch (err) {
+    console.error("API getRequests failed, using local fallback:", err);
+  }
+
+  return getRequests();
+}
+
+// Submit request to MongoDB API when authenticated, fallback to localStorage
+export async function createRequestAsync({
+  creator,
+  selectedService,
+  campaignDetails,
+  token,
+}) {
+  if (token) {
+    try {
+      const res = await fetch("/api/requests", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          creatorSlug: creator.slug,
+          creator,
+          selectedService,
+          campaignDetails,
+        }),
+      });
+      if (res.ok) {
+        const result = await res.json();
+        if (result.success && result.data) {
+          return {
+            ...result.data,
+            id: result.data.requestCode || result.data._id,
+            creator,
+            selectedService,
+            campaignDetails,
+          };
+        }
+      }
+    } catch (err) {
+      console.error("API createRequest failed, using local fallback:", err);
+    }
+  }
+
+  return createRequest({ creator, selectedService, campaignDetails });
+}

@@ -434,7 +434,7 @@ function Hero() {
             {/* Primary button */}
             
             <Link
-                href="/find-your-creator"
+                href="/register?role=brand"
                 className="
                   inline-flex items-center justify-center gap-2
                   rounded-xl bg-[#22201E]
@@ -453,8 +453,8 @@ function Hero() {
             </Link>
 
             {/* Secondary button */}
-            <a
-              href="#join-creators"
+            <Link
+              href="/register?role=creator"
               className="
                 inline-flex
                 items-center
@@ -480,7 +480,7 @@ function Hero() {
               "
             >
               Join as a Creator
-            </a>
+            </Link>
           </motion.div>
 
           {/* Social proof: small trust messages below the buttons */}

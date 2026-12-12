@@ -13,15 +13,17 @@ export default function MyListsPage() {
   const [savedCreators, setSavedCreators] = useState([]);
 
   useEffect(() => {
-    const savedSlugs = JSON.parse(
-      localStorage.getItem("krevo-saved-creators") || "[]"
-    );
+    Promise.resolve().then(() => {
+      const savedSlugs = JSON.parse(
+        localStorage.getItem("krevo-saved-creators") || "[]"
+      );
 
-    const filteredCreators = creators.filter((creator) =>
-      savedSlugs.includes(creator.slug)
-    );
+      const filteredCreators = creators.filter((creator) =>
+        savedSlugs.includes(creator.slug)
+      );
 
-    setSavedCreators(filteredCreators);
+      setSavedCreators(filteredCreators);
+    });
   }, []);
 
   function removeSavedCreator(slug) {
