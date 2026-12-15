@@ -13,8 +13,13 @@ export default function CreatorSelectModal({
   onClose,
   onConfirm,
 }) {
+  const availableServices =
+    Array.isArray(creator?.services) && creator.services.length > 0
+      ? creator.services
+      : creatorServices;
+
   const [selectedServiceId, setSelectedServiceId] = useState(
-    creatorServices[0].id
+    availableServices[0]?.id || creatorServices[0].id
   );
 
   if (!isOpen || !creator) {
@@ -31,22 +36,21 @@ export default function CreatorSelectModal({
     "ugc-video": "ugcVideo",
   };
 
-  const selectedService = creatorServices.find(
-    (service) => service.id === selectedServiceId
-  );
+  const selectedService =
+    availableServices.find((service) => service.id === selectedServiceId) ||
+    availableServices[0];
 
   // Individual creator price
   function getServicePrice(service) {
     const rateCardKey = rateCardMapping[service.id];
+    const ratePrice = rateCardKey ? rateCard[rateCardKey] : null;
 
-    if (!rateCardKey) {
-      return null;
+    if (typeof ratePrice === "number" && ratePrice > 0) {
+      return ratePrice;
     }
 
-    const price = rateCard[rateCardKey];
-
-    return typeof price === "number" && price > 0
-      ? price
+    return typeof service.minPrice === "number" && service.minPrice > 0
+      ? service.minPrice
       : null;
   }
 
@@ -136,7 +140,7 @@ export default function CreatorSelectModal({
               }
               className="w-full appearance-none rounded-lg border border-[#DAD7CB] bg-[#F7F6F0] py-3 pl-10 pr-10 text-sm outline-none focus:border-[#22201E]"
             >
-              {creatorServices.map((service) => {
+              {availableServices.map((service) => {
                 const price = getServicePrice(service);
                 const isAvailable = price !== null;
 

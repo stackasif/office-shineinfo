@@ -19,23 +19,65 @@ import Sidebar from "../../../../features/brands/components/dashboard/Sidebar";
 import DashboardHeader from "../../../../features/brands/components/dashboard/DashboardHeader";
 
 import { getRequestById } from "@/services/requests/requestService";
+import { useAuth } from "@/features/auth/AuthContext";
 
 export default function RequestDetailsPage() {
   const params = useParams();
   const router = useRouter();
+  const { firebaseUser, getIdToken } = useAuth();
 
   const [request, setRequest] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    Promise.resolve().then(() => {
-      const savedRequest = getRequestById(params.id);
+    let active = true;
+    async function load() {
+      if (firebaseUser) {
+        try {
+          const token = await getIdToken();
+          const res = await fetch(`/api/requests/${params.id}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.ok) {
+            const result = await res.json();
+            if (active && result.success && result.data) {
+              const r = result.data;
+              setRequest({
+                ...r,
+                id: r.requestCode || r._id,
+                creator: {
+                  slug: r.creatorSlug,
+                  name: r.creatorName,
+                },
+                campaignDetails: {
+                  campaignTitle: r.campaignTitle,
+                  campaignBrief: r.campaignBrief,
+                  deliverables: r.deliverables,
+                  deadline: r.requestedDeadline,
+                },
+              });
+              setIsLoading(false);
+              return;
+            }
+          }
+        } catch (err) {
+          console.error("Failed to fetch request details:", err);
+        }
+      }
 
-      setRequest(savedRequest);
-      setIsLoading(false);
-    });
-  }, [params.id]);
+      const savedRequest = getRequestById(params.id);
+      if (active) {
+        setRequest(savedRequest);
+        setIsLoading(false);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.id, firebaseUser]);
 
   function formatDate(date) {
     if (!date) return "Not available";

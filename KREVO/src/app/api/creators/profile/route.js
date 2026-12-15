@@ -31,7 +31,14 @@ export async function PATCH(request) {
       languages: Array.isArray(body.languages) ? body.languages : [],
       instagramUrl: body.instagramUrl || "",
       image: body.image || "",
+      accountStatus: "Active",
     };
+
+    if (body.price !== undefined) updates.price = Number(body.price) || 0;
+    if (body.followers !== undefined) {
+      updates.followers = Number(body.followers) || 0;
+      updates.followersDisplay = `${updates.followers}K`;
+    }
 
     const creator = await Creator.findOneAndUpdate(
       { userId: user._id },

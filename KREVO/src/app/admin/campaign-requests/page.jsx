@@ -46,9 +46,14 @@ export default function CampaignRequestsPage() {
               campaignTitle: r.campaignTitle,
               budget: `₹${Number(r.budget || 0).toLocaleString("en-IN")}`,
               status: r.status,
+              deadline: r.requestedDeadline
+                ? new Date(r.requestedDeadline).toLocaleDateString("en-IN")
+                : "Flexible",
+              submittedAt: new Date(r.createdAt).toLocaleDateString("en-IN"),
               date: new Date(r.createdAt).toLocaleDateString("en-IN"),
               brief: r.campaignBrief,
               adminNotes: r.adminNotes || "",
+              internalNotes: r.adminNotes || "",
             }));
             setRequests(mapped);
             setSelectedRequestId(mapped[0].id);
@@ -127,13 +132,14 @@ export default function CampaignRequestsPage() {
     if (firebaseUser && selectedRequest?._id) {
       try {
         const token = await getIdToken();
+        const payloadField = field === "internalNotes" ? "adminNotes" : field;
         await fetch(`/api/requests/${selectedRequest._id}`, {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ [field]: value }),
+          body: JSON.stringify({ [payloadField]: value }),
         });
       } catch (err) {
         console.error("Failed to sync request update:", err);

@@ -13,7 +13,7 @@ export async function GET(request) {
     const platform = searchParams.get("platform") || "";
     const location = searchParams.get("location") || "";
     const page = Math.max(1, Number(searchParams.get("page") || 1));
-    const limit = Math.min(50, Math.max(1, Number(searchParams.get("limit") || 12)));
+    const limit = Math.min(200, Math.max(1, Number(searchParams.get("limit") || 50)));
 
     const filter = { accountStatus: ACCOUNT_STATUS.ACTIVE };
 
@@ -21,6 +21,7 @@ export async function GET(request) {
       filter.$or = [
         { name: { $regex: search, $options: "i" } },
         { username: { $regex: search, $options: "i" } },
+        { category: { $regex: search, $options: "i" } },
       ];
     }
     if (category && category !== "all" && category !== "All") {
@@ -33,14 +34,24 @@ export async function GET(request) {
       filter.location = location;
     }
 
-    const total = await Creator.countDocuments(filter);
     const creators = await Creator.find(filter)
       .sort({ isFeatured: -1, createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .lean();
 
-    return ok(creators, "Creators retrieved successfully.", 200);
+    const normalized = creators.map((c) => ({
+      ...c,
+      id: c.externalId || String(c._id),
+      href: `/dashboard/creators/${c.slug}`,
+      followersDisplay: c.followersDisplay || (c.followers ? `${c.followers}K` : "New"),
+      image:
+        c.image ||
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop",
+      bio: c.bio || "UGC creator on KREVO.",
+    }));
+
+    return ok(normalized, "Creators retrieved successfully.", 200);
   } catch (error) {
     return fail(error.message || "Failed to fetch creators.", 500);
   }

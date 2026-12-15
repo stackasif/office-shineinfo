@@ -121,6 +121,12 @@ export default function CreatorRequestsPage() {
                 </div>
               </div>
 
+              {(req.status === "New" || req.status === "Under Review") && (
+                <p className="mt-4 border-t border-[#E3E0D5] pt-3 text-[11px] text-[#777368]">
+                  Pending KREVO Admin review before you can accept or decline.
+                </p>
+              )}
+
               {(req.status === "Awaiting Creator Response" ||
                 req.status === "Approved for Coordination") && (
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-[#E3E0D5] pt-4">

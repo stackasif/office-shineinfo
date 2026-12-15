@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, ChevronDown } from "lucide-react";
 import Sidebar from "../dashboard/Sidebar";
 import DashboardHeader from "../dashboard/DashboardHeader";
 import CreatorProfileCard from "./CreatorProfileCard";
 import {
-  creators,
+  creators as demoCreators,
   creatorCategories,
   creatorPlatforms,
   creatorLocations,
@@ -32,6 +32,7 @@ function FilterSelect({ value, onChange, options, label }) {
 
 export default function DiscoverCreators() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [creatorsList, setCreatorsList] = useState(demoCreators);
   const [searchText, setSearchText] = useState("");
   const [category, setCategory] = useState("all");
   const [platform, setPlatform] = useState("all");
@@ -40,6 +41,27 @@ export default function DiscoverCreators() {
   const [sortBy, setSortBy] = useState("recommended");
   const [savedCreators, setSavedCreators] = useState([]);
   const [visibleCount, setVisibleCount] = useState(10);
+
+  useEffect(() => {
+    let active = true;
+    async function loadCreators() {
+      try {
+        const res = await fetch("/api/creators?limit=100");
+        if (res.ok) {
+          const result = await res.json();
+          if (active && result.success && Array.isArray(result.data) && result.data.length > 0) {
+            setCreatorsList(result.data);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch creators:", err);
+      }
+    }
+    loadCreators();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function toggleSavedCreator(username) {
     setSavedCreators((current) =>
@@ -52,32 +74,32 @@ export default function DiscoverCreators() {
   const filteredCreators = useMemo(() => {
   const search = searchText.trim().toLowerCase();
 
-  // [...creators] se copy banate hain taaki original data na badle
-  const result = [...creators].reverse().filter((creator) => {
+  // [...creatorsList] se copy banate hain taaki original data na badle
+  const result = [...creatorsList].filter((creator) => {
     const matchesSearch =
       !search ||
-      creator.name.toLowerCase().includes(search) ||
-      creator.username.toLowerCase().includes(search) ||
-      creator.category.toLowerCase().includes(search);
+      (creator.name || "").toLowerCase().includes(search) ||
+      (creator.username || "").toLowerCase().includes(search) ||
+      (creator.category || "").toLowerCase().includes(search);
 
     const matchesCategory = category === "all" || creator.category === category;
     const matchesPlatform = platform === "all" || creator.platform === platform;
     const matchesLocation = location === "all" || creator.location === location;
 
     let matchesFollowers = true;
-    if (followersRange === "under50") matchesFollowers = creator.followers < 50;
-    if (followersRange === "50to100") matchesFollowers = creator.followers >= 50 && creator.followers <= 100;
-    if (followersRange === "over100") matchesFollowers = creator.followers > 100;
+    if (followersRange === "under50") matchesFollowers = (creator.followers || 0) < 50;
+    if (followersRange === "50to100") matchesFollowers = (creator.followers || 0) >= 50 && (creator.followers || 0) <= 100;
+    if (followersRange === "over100") matchesFollowers = (creator.followers || 0) > 100;
 
     return matchesSearch && matchesCategory && matchesPlatform && matchesLocation && matchesFollowers;
   });
 
   if (sortBy === "followers") {
-    result.sort((a, b) => b.followers - a.followers);
+    result.sort((a, b) => (b.followers || 0) - (a.followers || 0));
   }
 
   return result;
-}, [searchText, category, platform, location, followersRange, sortBy]);
+}, [creatorsList, searchText, category, platform, location, followersRange, sortBy]);
 
   const visibleCreators = filteredCreators.slice(0, visibleCount);
 
