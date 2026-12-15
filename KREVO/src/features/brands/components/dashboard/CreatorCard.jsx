@@ -1,10 +1,60 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/features/auth/AuthContext";
 
 export default function CreatorCard({ creator }) {
+  const { firebaseUser, getIdToken } = useAuth();
   const [isSaved, setIsSaved] = useState(false);
+
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      const savedSlugs = JSON.parse(
+        localStorage.getItem("krevo-saved-creators") || "[]"
+      );
+      setIsSaved(savedSlugs.includes(creator.slug));
+    });
+  }, [creator.slug]);
+
+  async function handleToggleSave(event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const savedSlugs = JSON.parse(
+      localStorage.getItem("krevo-saved-creators") || "[]"
+    );
+    const currentlySaved = savedSlugs.includes(creator.slug);
+    const updatedSlugs = currentlySaved
+      ? savedSlugs.filter((slug) => slug !== creator.slug)
+      : [...savedSlugs, creator.slug];
+
+    localStorage.setItem("krevo-saved-creators", JSON.stringify(updatedSlugs));
+    setIsSaved(!currentlySaved);
+
+    if (firebaseUser) {
+      try {
+        const token = await getIdToken();
+        if (currentlySaved) {
+          await fetch(`/api/saved-creators?slug=${creator.slug}`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+        } else {
+          await fetch("/api/saved-creators", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ creatorSlug: creator.slug }),
+          });
+        }
+      } catch (err) {
+        console.error("Failed to sync saved creator:", err);
+      }
+    }
+  }
 
   return (
     <article className="creator-card group isolate relative mb-6 w-full aspect-[4/4.8] overflow-hidden rounded-[24px] bg-[#F7F6F0] transform-gpu transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none [clip-path:inset(0_round_24px)]">
@@ -43,7 +93,7 @@ export default function CreatorCard({ creator }) {
       {/* Save / Bookmark Button */}
       <button
         type="button"
-        onClick={() => setIsSaved(!isSaved)}
+        onClick={handleToggleSave}
         aria-label={isSaved ? "Remove from saved creators" : "Save creator"}
         title={isSaved ? "Remove from saved" : "Save creator"}
         className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#22201E] backdrop-blur-sm transition-colors hover:bg-white"

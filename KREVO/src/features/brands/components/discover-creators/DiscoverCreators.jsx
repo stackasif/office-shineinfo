@@ -11,6 +11,7 @@ import {
   creatorPlatforms,
   creatorLocations,
 } from "../../../creators/data/creatorsData";
+import { useAuth } from "@/features/auth/AuthContext";
 
 function FilterSelect({ value, onChange, options, label }) {
   return (
@@ -31,6 +32,7 @@ function FilterSelect({ value, onChange, options, label }) {
 }
 
 export default function DiscoverCreators() {
+  const { firebaseUser, getIdToken } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [creatorsList, setCreatorsList] = useState(demoCreators);
   const [searchText, setSearchText] = useState("");
@@ -45,6 +47,11 @@ export default function DiscoverCreators() {
   useEffect(() => {
     let active = true;
     async function loadCreators() {
+      const savedSlugs = JSON.parse(
+        localStorage.getItem("krevo-saved-creators") || "[]"
+      );
+      if (active) setSavedCreators(savedSlugs);
+
       try {
         const res = await fetch("/api/creators?limit=100");
         if (res.ok) {
@@ -63,12 +70,44 @@ export default function DiscoverCreators() {
     };
   }, []);
 
-  function toggleSavedCreator(username) {
-    setSavedCreators((current) =>
-      current.includes(username)
-        ? current.filter((item) => item !== username)
-        : [...current, username]
+  async function toggleSavedCreator(username) {
+    const target = creatorsList.find((c) => c.username === username);
+    const slug = target?.slug;
+    if (!slug) return;
+
+    const savedSlugs = JSON.parse(
+      localStorage.getItem("krevo-saved-creators") || "[]"
     );
+    const currentlySaved = savedSlugs.includes(slug);
+    const updatedSlugs = currentlySaved
+      ? savedSlugs.filter((s) => s !== slug)
+      : [...savedSlugs, slug];
+
+    localStorage.setItem("krevo-saved-creators", JSON.stringify(updatedSlugs));
+    setSavedCreators(updatedSlugs);
+
+    if (firebaseUser) {
+      try {
+        const token = await getIdToken();
+        if (currentlySaved) {
+          await fetch(`/api/saved-creators?slug=${slug}`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+        } else {
+          await fetch("/api/saved-creators", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ creatorSlug: slug }),
+          });
+        }
+      } catch (err) {
+        console.error("Failed to sync saved creator:", err);
+      }
+    }
   }
 
   const filteredCreators = useMemo(() => {
@@ -190,7 +229,7 @@ export default function DiscoverCreators() {
                       key={creator.username}
                       creator={creator}
                       index={index}
-                      isSaved={savedCreators.includes(creator.username)}
+                      isSaved={savedCreators.includes(creator.slug)}
                       onToggleSave={toggleSavedCreator}
                     />
                   ))}

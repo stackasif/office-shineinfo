@@ -7,26 +7,90 @@ import { Bookmark, Trash2, Users } from "lucide-react";
 
 import Sidebar from "../../../features/brands/components/dashboard/Sidebar";
 import DashboardHeader from "../../../features/brands/components/dashboard/DashboardHeader";
-import { creators } from "../../../features/creators/data/creatorsData";
+import { creators as demoCreators } from "../../../features/creators/data/creatorsData";
+import { useAuth } from "@/features/auth/AuthContext";
+
 export default function MyListsPage() {
+  const { firebaseUser, getIdToken } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [savedCreators, setSavedCreators] = useState([]);
 
   useEffect(() => {
-    Promise.resolve().then(() => {
+    let active = true;
+    async function loadSaved() {
       const savedSlugs = JSON.parse(
         localStorage.getItem("krevo-saved-creators") || "[]"
       );
 
-      const filteredCreators = creators.filter((creator) =>
+      let dbSaved = [];
+      if (firebaseUser) {
+        try {
+          const token = await getIdToken();
+          const res = await fetch("/api/saved-creators", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.ok) {
+            const result = await res.json();
+            if (result.success && Array.isArray(result.data)) {
+              dbSaved = result.data.map((c) => ({
+                ...c,
+                id: c.externalId || String(c._id),
+                href: `/dashboard/creators/${c.slug}`,
+                followersDisplay:
+                  c.followersDisplay || (c.followers ? `${c.followers}K` : "New"),
+                image:
+                  c.image ||
+                  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop",
+              }));
+            }
+          }
+        } catch (err) {
+          console.error("Failed to fetch saved creators:", err);
+        }
+      }
+
+      // Also include any locally saved slugs from API/demo creators
+      let allCreators = demoCreators;
+      try {
+        const res = await fetch("/api/creators?limit=100");
+        if (res.ok) {
+          const result = await res.json();
+          if (result.success && Array.isArray(result.data) && result.data.length > 0) {
+            allCreators = result.data;
+          }
+        }
+      } catch {
+        // Fallback to demoCreators
+      }
+
+      const localFiltered = allCreators.filter((creator) =>
         savedSlugs.includes(creator.slug)
       );
 
-      setSavedCreators(filteredCreators);
-    });
-  }, []);
+      // Merge DB + local without duplicates by slug
+      const mergedMap = new Map();
+      [...dbSaved, ...localFiltered].forEach((c) => {
+        if (c?.slug) mergedMap.set(c.slug, c);
+      });
 
-  function removeSavedCreator(slug) {
+      const mergedList = Array.from(mergedMap.values());
+      if (active) {
+        setSavedCreators(mergedList);
+        localStorage.setItem(
+          "krevo-saved-creators",
+          JSON.stringify(mergedList.map((c) => c.slug))
+        );
+      }
+    }
+
+    loadSaved();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firebaseUser]);
+
+  async function removeSavedCreator(slug) {
     const updatedCreators = savedCreators.filter(
       (creator) => creator.slug !== slug
     );
@@ -41,6 +105,18 @@ export default function MyListsPage() {
     );
 
     setSavedCreators(updatedCreators);
+
+    if (firebaseUser) {
+      try {
+        const token = await getIdToken();
+        await fetch(`/api/saved-creators?slug=${slug}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch (err) {
+        console.error("Failed to remove saved creator:", err);
+      }
+    }
   }
 
   return (
