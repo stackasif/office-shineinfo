@@ -2,14 +2,23 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { X, LogOut, Users, Settings } from "lucide-react";
 
 import adminNavigation from "../../data/adminNavigation";
+import { useAuth } from "@/features/auth/AuthContext";
 
 export default function AdminSidebar({ isOpen, onClose }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { logout } = useAuth();
+
+  async function handleLogout() {
+    await logout();
+    onClose();
+    router.push("/login");
+  }
 
   // Check whether a navigation link is active
   function isActiveLink(href) {
@@ -110,7 +119,11 @@ export default function AdminSidebar({ isOpen, onClose }) {
         <Link
           href="/admin/profile"
           onClick={onClose}
-          className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[12px] text-[#777368] hover:bg-[#E3E0D5] hover:text-[#22201E]"
+          className={`mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[12px] transition-colors ${
+            isActiveLink("/admin/profile")
+              ? "bg-[#DCD9CE] font-semibold text-[#22201E]"
+              : "text-[#777368] hover:bg-[#E3E0D5] hover:text-[#22201E]"
+          }`}
         >
           <Users size={17} />
           <span>Admin Profile</span>
@@ -119,13 +132,19 @@ export default function AdminSidebar({ isOpen, onClose }) {
         <Link
           href="/admin/account-settings"
           onClick={onClose}
-          className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[12px] text-[#777368] hover:bg-[#E3E0D5] hover:text-[#22201E]"
+          className={`mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[12px] transition-colors ${
+            isActiveLink("/admin/account-settings")
+              ? "bg-[#DCD9CE] font-semibold text-[#22201E]"
+              : "text-[#777368] hover:bg-[#E3E0D5] hover:text-[#22201E]"
+          }`}
         >
           <Settings size={17} />
           <span>Account Settings</span>
         </Link>
 
         <button
+          type="button"
+          onClick={handleLogout}
           className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[12px] text-[#A45E50] hover:bg-[#E3E0D5]"
         >
           <LogOut size={17} />
